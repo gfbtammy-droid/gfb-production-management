@@ -17,21 +17,26 @@ const T={
   {id:51,report_no:"LOSS-0051",occurred_at:new Date().toISOString(),job_id:1,stage:"PACKING",loss_type:"SPILLAGE",material:"POWDER",qty_kg:2.5,uom:"KG",status:"OPEN",reporter_name:"Demo"},
   {id:52,report_no:"LOSS-0052",occurred_at:new Date().toISOString(),job_id:1,stage:"PACKING",loss_type:"SPILLAGE",material:"POWDER",qty_kg:500,uom:"G",status:"OPEN",reporter_name:"Demo"},
   {id:53,report_no:"LOSS-0053",occurred_at:new Date().toISOString(),job_id:2,stage:"PACKING",loss_type:"PACKAGING",material:"LAMINATED FILM",qty_kg:2,uom:"ROLL",status:"OPEN",reporter_name:"Demo"}], machines:[{id:1,name:"AUTOPACK 1",active:true,sort_order:1}], app_settings:[],
+ items:[{code:"WIP0021",kind:"WIP",description:"BELGIUM CHOCOLATE (P4)",active:true},{code:"FG0102",kind:"FG",description:"BELGIUM CHOCOLATE 1KG X 10",barcode:"9556789012347",customer:"DEMO CAFE",pack_size:"1 KG x 10",uom:"CTN",active:true}],
  role_permissions:[], app_users:[{user_id:"u1",active:true,username:"admin",full_name:"Demo Admin",role:"admin",notify_email:"admin@test.example"},{user_id:"u2",active:true,username:"production",full_name:"Production Sup",role:"supervisor",notify_email:"prod@test.example"},{user_id:"u3",active:true,username:"inventory",full_name:"Inventory Ctrl",role:"operation"}], access_log:[]};
 let nid=100;
 function Q(tb){this.tb=tb;this.f=[];this.op="select";this.row=null;this.one=false;this.mode=null}
 Q.prototype.select=function(){return this};Q.prototype.order=function(){return this};Q.prototype.limit=function(){return this};
 Q.prototype.range=function(a,b){this.r=[a,b];return this};Q.prototype.eq=function(k,v){this.f.push([k,v]);return this};
 Q.prototype.insert=function(r){this.op="insert";this.row=r;return this};Q.prototype.update=function(r){this.op="update";this.row=r;return this};
+Q.prototype.upsert=function(r){this.op="upsert";this.row=r;return this};Q.prototype.delete=function(){this.op="delete";return this};
 Q.prototype.single=function(){this.one=true;return this};Q.prototype.maybeSingle=function(){this.one=true;return this};
 Q.prototype.then=function(res,rej){try{const t=T[this.tb]||(T[this.tb]=[]);let out;
- if(this.op==="insert"){const r=Object.assign({id:++nid},this.row);if(this.tb==="loss_reports"){r.report_no="LOSS-"+String(nid).padStart(4,"0");r.status="OPEN";r.reporter_name="Demo Admin"}t.push(r);out=r}
+ if(this.op==="insert"){const r=Object.assign({id:++nid},this.row);if(this.tb==="items")delete r.id;if(this.tb==="loss_reports"){r.report_no="LOSS-"+String(nid).padStart(4,"0");r.status="OPEN";r.reporter_name="Demo Admin"}t.push(r);out=r}
+ else if(this.op==="upsert"){(Array.isArray(this.row)?this.row:[this.row]).forEach(r=>{const x=t.find(y=>y.code===r.code);if(x)Object.assign(x,r);else t.push(Object.assign({},r))});out=null}
+ else if(this.op==="delete"){const keep=t.filter(x=>!this.f.every(([k,v])=>x[k]===v));t.length=0;keep.forEach(x=>t.push(x));out=null}
  else if(this.op==="update"){const rs=t.filter(x=>this.f.every(([k,v])=>x[k]===v));rs.forEach(x=>Object.assign(x,this.row));out=this.one?rs[0]:rs}
  else{let rs=t.filter(x=>this.f.every(([k,v])=>x[k]===v));if(this.r)rs=rs.slice(this.r[0],this.r[1]+1);out=this.one?(rs[0]||null):rs}
  res({data:JSON.parse(JSON.stringify(out)),error:null})}catch(e){rej(e)}};
 const ch={on(){return ch},subscribe(cb){cb&&cb("SUBSCRIBED");return ch}};
 window.__T=T;
 window.supabase={createClient(){return{from:t=>new Q(t),rpc:()=>Promise.resolve({data:null,error:null}),channel:()=>ch,removeChannel(){},
- storage:{from:()=>({upload:()=>Promise.resolve({error:null}),createSignedUrl:()=>Promise.resolve({data:{signedUrl:""}})})},
+ storage:{from:b=>({upload:(p,blob)=>{(window.__UP=window.__UP||[]).push({b,p,size:blob.size,type:blob.type});return Promise.resolve({error:null})},remove:ps=>{(window.__RM=window.__RM||[]).push(...ps);return Promise.resolve({error:null})},createSignedUrl:()=>Promise.resolve({data:{signedUrl:""}}),
+   createSignedUrls:ps=>Promise.resolve({data:ps.map(()=>({signedUrl:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="}))})})},
  auth:{getSession:()=>Promise.resolve({data:{session:{user:{id:"u1"}}}}),onAuthStateChange(){},signOut:()=>Promise.resolve({}),signInWithPassword:()=>Promise.resolve({error:null})}}}};
 })();
