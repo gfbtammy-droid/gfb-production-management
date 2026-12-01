@@ -223,6 +223,16 @@ details.guide .gbody ul,details.guide .gbody ol{margin:6px 0;padding-left:20px}
 details.guide .gbody li{margin:4px 0}
 .steps-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
 .print-only{display:none}
+.cpk{border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:300px;overflow:auto;margin-top:4px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.cpk-add{position:sticky;top:0;z-index:1;display:block;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:var(--brand-soft,#e7f2ee);color:var(--brand);font:inherit;font-weight:650;cursor:pointer}
+.cpk-i{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;padding:9px 14px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);cursor:pointer}
+.cpk-i:hover{background:rgba(0,0,0,.04)}
+.cpk-i b{min-width:92px;flex:none}
+.cpk-i span{color:var(--muted);font-size:13px;min-width:0}
+.cpk-more{padding:10px 14px;color:var(--muted);font-size:13px}
+.cpk.cpk-adding{max-height:none;overflow:visible}
+.cpk-form{padding:12px 14px}
+.cpk-form input{width:100%;box-sizing:border-box}
 .qcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:6px}
 .qcgrid:empty{display:none}
 .qct{position:relative}
@@ -326,7 +336,7 @@ const T = {
   T_job_cancel:"Batalkan job", T_job_start:"Mula campuran", T_job_output:"Rekod output campuran & pembungkusan", T_job_done:"Tanda siap / buka semula",
   T_job_transfer:"Pindah ke stor (TO)", T_job_qc:"Rekod keputusan QC", T_job_wastage:"Isi punca pembaziran", T_job_verify:"Sahkan pembaziran",
   T_job_close:"Tutup job", T_job_remarks:"Tulis catatan", T_loss_report:"Lapor kerugian", T_item_library:"Urus Perpustakaan Kod Item", delete:"Padam", updated:"Dikemas kini", T_loss_signoff:"Tandatangan keputusan bahan",
-  editProduct:"Ubah produk", itemCode:"Kod Item", itemLib:"Perpustakaan Kod Item", addToLib:"Tambah ke perpustakaan", libFromJob:"Ditambah dari borang job", itemLibHelp:"Senarai kod WIP (campuran) dan FG (barang siap) dengan keterangan produk dan kod bar. Kod di sini dicadangkan semasa mencipta job.", itemAdd:"Tambah kod", itemSearch:"Cari kod, keterangan, kod bar, pelanggan", itemImport:"Import CSV", itemCodeH:"Kod", itemKind:"Jenis", itemDesc:"Keterangan produk", itemPack:"Saiz pek", itemPackSize:"Saiz pek (cth. 1 KG x 10)", barcode:"Kod bar", kindWIP:"WIP (campuran)", kindFG:"FG (barang siap)", inactive:"Tidak aktif", deactivate:"Nyahaktifkan", activate:"Aktifkan", itemExists:"kod sudah ada", itemCsvHelp:"CSV perlu lajur Code dan Description (pilihan: Type, Barcode, Customer, Pack Size, UOM, Notes, Active).", itemImported:"Diimport", itemSkipped:"Baris dilangkau", notInLib:"Kod ini belum ada dalam Perpustakaan Kod Item. Ia akan ditambah apabila job disimpan.", qcPhotos:"Foto / laporan ujian QC", qcPhotoHelp:"Foto dikecilkan sendiri (≈200-400 KB setiap satu). PDF hingga 10 MB. Maksimum 12 fail setiap job.", qcTooMany:"Maksimum 12 fail setiap job.", qcBadType:"Hanya foto atau PDF", qcTooBig:"Fail melebihi 10 MB", packItemCode:"Kod Item Pembungkusan (barang siap)", c_final:"Kod Item Akhir", s_pack:"Pembungkusan", s_mix:"Campuran", itemHelp:"Diisi sendiri daripada job terdahulu dengan produk yang sama, jika ada.",
+  editProduct:"Ubah produk", itemCode:"Kod Item", itemLib:"Perpustakaan Kod Item", addNewItem:"Tambah kod item baru", typeToSearch:"Taip untuk cari lebih banyak kod", noMatch:"Tiada kod sepadan", optional:"pilihan", addToLib:"Tambah ke perpustakaan", libFromJob:"Ditambah dari borang job", itemLibHelp:"Senarai kod WIP (campuran) dan FG (barang siap) dengan keterangan produk dan kod bar. Kod di sini dicadangkan semasa mencipta job.", itemAdd:"Tambah kod", itemSearch:"Cari kod, keterangan, kod bar, pelanggan", itemImport:"Import CSV", itemCodeH:"Kod", itemKind:"Jenis", itemDesc:"Keterangan produk", itemPack:"Saiz pek", itemPackSize:"Saiz pek (cth. 1 KG x 10)", barcode:"Kod bar", kindWIP:"WIP (campuran)", kindFG:"FG (barang siap)", inactive:"Tidak aktif", deactivate:"Nyahaktifkan", activate:"Aktifkan", itemExists:"kod sudah ada", itemCsvHelp:"CSV perlu lajur Code dan Description (pilihan: Type, Barcode, Customer, Pack Size, UOM, Notes, Active).", itemImported:"Diimport", itemSkipped:"Baris dilangkau", notInLib:"Kod ini belum ada dalam Perpustakaan Kod Item. Ia akan ditambah apabila job disimpan, atau pilih ＋ Tambah kod item baru di senarai.", qcPhotos:"Foto / laporan ujian QC", qcPhotoHelp:"Foto dikecilkan sendiri (≈200-400 KB setiap satu). PDF hingga 10 MB. Maksimum 12 fail setiap job.", qcTooMany:"Maksimum 12 fail setiap job.", qcBadType:"Hanya foto atau PDF", qcTooBig:"Fail melebihi 10 MB", packItemCode:"Kod Item Pembungkusan (barang siap)", c_final:"Kod Item Akhir", s_pack:"Pembungkusan", s_mix:"Campuran", itemHelp:"Diisi sendiri daripada job terdahulu dengan produk yang sama, jika ada.",
   sum:"Jumlah", jobOrder:"No. JOB", bn:"B/N", batchOut:"Output kelompok", actFG:"Rekod output barang siap", uom:"UOM", qty:"Kuantiti", unitKg:"KG seunit",
   totalKg:"Jumlah KG", fgOut:"Output Pembungkusan / Barang Siap", perBatchHelp:"Isi KG sebenar bagi setiap kelompok (B/N). Kosongkan jika belum siap.",
   adminEdit:"Ubah (Admin)", adminHelp:"Admin boleh membetulkan semua medan, termasuk job lama. Semua perubahan direkod dalam Sejarah.",
@@ -393,7 +403,7 @@ const T = {
   T_job_cancel:"Cancel job", T_job_start:"Start mixing", T_job_output:"Record mixing & packing output", T_job_done:"Mark done / reopen",
   T_job_transfer:"Transfer to store (TO)", T_job_qc:"Record QC result", T_job_wastage:"Enter wastage cause", T_job_verify:"Verify wastage",
   T_job_close:"Close job", T_job_remarks:"Write remarks", T_loss_report:"Report loss", T_item_library:"Manage Item Code Library", delete:"Delete", updated:"Updated", T_loss_signoff:"Sign off disposition",
-  editProduct:"Edit product", itemCode:"Item Code", itemLib:"Item Code Library", addToLib:"Add to library", libFromJob:"Added from the job form", itemLibHelp:"The list of WIP (mixing) and FG (finished good) codes with product description and barcode. Codes here are suggested when creating jobs.", itemAdd:"Add code", itemSearch:"Search code, description, barcode, customer", itemImport:"Import CSV", itemCodeH:"Code", itemKind:"Type", itemDesc:"Product description", itemPack:"Pack size", itemPackSize:"Pack size (e.g. 1 KG x 10)", barcode:"Barcode", kindWIP:"WIP (mixing)", kindFG:"FG (finished good)", inactive:"Inactive", deactivate:"Deactivate", activate:"Activate", itemExists:"code already exists", itemCsvHelp:"The CSV needs Code and Description columns (optional: Type, Barcode, Customer, Pack Size, UOM, Notes, Active).", itemImported:"Imported", itemSkipped:"Rows skipped", notInLib:"This code is not in the Item Code Library yet. It will be added when you save the job.", qcPhotos:"QC test photos / reports", qcPhotoHelp:"Photos are shrunk automatically (about 200-400 KB each). PDF up to 10 MB. Up to 12 files per job.", qcTooMany:"Up to 12 files per job.", qcBadType:"Photos or PDF only", qcTooBig:"File is over 10 MB", packItemCode:"Packing Item Code (finished good)", c_final:"Final Item Code", s_pack:"Packing", s_mix:"Mixing", itemHelp:"Filled in from the last job with the same product, if there is one.",
+  editProduct:"Edit product", itemCode:"Item Code", itemLib:"Item Code Library", addNewItem:"Add new item code", typeToSearch:"Type to search more codes", noMatch:"No matching code", optional:"optional", addToLib:"Add to library", libFromJob:"Added from the job form", itemLibHelp:"The list of WIP (mixing) and FG (finished good) codes with product description and barcode. Codes here are suggested when creating jobs.", itemAdd:"Add code", itemSearch:"Search code, description, barcode, customer", itemImport:"Import CSV", itemCodeH:"Code", itemKind:"Type", itemDesc:"Product description", itemPack:"Pack size", itemPackSize:"Pack size (e.g. 1 KG x 10)", barcode:"Barcode", kindWIP:"WIP (mixing)", kindFG:"FG (finished good)", inactive:"Inactive", deactivate:"Deactivate", activate:"Activate", itemExists:"code already exists", itemCsvHelp:"The CSV needs Code and Description columns (optional: Type, Barcode, Customer, Pack Size, UOM, Notes, Active).", itemImported:"Imported", itemSkipped:"Rows skipped", notInLib:"This code is not in the Item Code Library yet. It will be added when you save the job, or use ＋ Add new item code in the list.", qcPhotos:"QC test photos / reports", qcPhotoHelp:"Photos are shrunk automatically (about 200-400 KB each). PDF up to 10 MB. Up to 12 files per job.", qcTooMany:"Up to 12 files per job.", qcBadType:"Photos or PDF only", qcTooBig:"File is over 10 MB", packItemCode:"Packing Item Code (finished good)", c_final:"Final Item Code", s_pack:"Packing", s_mix:"Mixing", itemHelp:"Filled in from the last job with the same product, if there is one.",
   sum:"Total", jobOrder:"JOB No.", bn:"B/N", batchOut:"Batch output", actFG:"Record finished goods output", uom:"UOM", qty:"Quantity", unitKg:"KG per unit",
   totalKg:"Total KG", fgOut:"Packing / Finished Goods Output", perBatchHelp:"Enter the actual KG for each batch (B/N). Leave blank if not done yet.",
   adminEdit:"Edit (Admin)", adminHelp:"Admin can correct every field, including old jobs. All changes are recorded in History.",
@@ -662,6 +672,54 @@ async function addLibCode(code, kind, product, customer){
   const { data, error } = await sb.from("items").insert(row).select().single();
   if(error){ if(String(error.code)==="23505") return null; throw error; }
   if(!itemOf(data.code)) S.items.push(data); return data;
+}
+// pick list for Item Code / Packing Item Code: add-new on top, then code + description sorted A-Z, filtered as you type
+function codePicker(inp, kind, ctx){
+  if(!inp || inp.dataset.cpk) return; inp.dataset.cpk = "1";
+  inp.removeAttribute("list"); inp.setAttribute("autocomplete","off");
+  const box = document.createElement("div"); box.className = "cpk hidden"; inp.after(box);
+  let adding = false;
+  const close = () => { adding = false; box.classList.remove("cpk-adding"); box.classList.add("hidden"); };
+  const pick = code => { inp.value = code; close(); inp.dispatchEvent(new Event("input")); inp.dispatchEvent(new Event("change")); };
+  const draw = () => {
+    if(adding) return;
+    const q = inp.value.trim().toLowerCase();
+    const L = (S.items||[]).filter(x => x.active && x.kind===kind && (!q || `${x.code} ${x.description} ${x.barcode||""} ${x.customer||""}`.toLowerCase().includes(q)))
+      .sort((a,b) => a.code.localeCompare(b.code, undefined, {numeric:true}));
+    box.innerHTML = (perm("item_library") ? `<button type="button" class="cpk-add">＋ ${t("addNewItem")}</button>` : "")
+      + (L.length ? L.slice(0,100).map(x=>`<button type="button" class="cpk-i" data-c="${esc(x.code)}"><b>${esc(x.code)}</b><span>${esc(x.description)}${x.customer?` · ${esc(x.customer)}`:""}</span></button>`).join("")
+        + (L.length>100 ? `<div class="cpk-more">${t("typeToSearch")}</div>` : "")
+      : `<div class="cpk-more">${t("noMatch")}</div>`);
+    box.querySelectorAll(".cpk-i").forEach(b => b.onclick = () => pick(b.dataset.c));
+    const a = box.querySelector(".cpk-add"); if(a) a.onclick = addForm;
+  };
+  const addForm = () => {
+    adding = true; box.classList.add("cpk-adding"); const c = ctx ? ctx() : {};
+    const guess = inp.value.trim().toUpperCase();
+    box.innerHTML = `<div class="cpk-form"><b>＋ ${t("addNewItem")} (${kind})</b>
+      <label class="f">${t("itemCodeH")}</label><input type="text" id="cpk_c" value="${esc(itemOf(guess)?"":guess)}" autocapitalize="characters">
+      <label class="f">${t("itemDesc")}</label><input type="text" id="cpk_d" value="${esc((c.product||"").toUpperCase())}" autocapitalize="characters">
+      <label class="f">${t("barcode")} <span class="muted small">(${t("optional")})</span></label><input type="text" id="cpk_b" inputmode="numeric">
+      <div id="cpk_e"></div><div class="grid2" style="margin-top:8px"><button type="button" class="btn ghost" id="cpk_x">${t("cancel")}</button><button type="button" class="btn primary" id="cpk_s">${t("save")}</button></div></div>`;
+    box.querySelector("#cpk_c").focus();
+    box.querySelector("#cpk_x").onclick = () => { adding = false; box.classList.remove("cpk-adding"); draw(); };
+    box.querySelector("#cpk_s").onclick = async () => {
+      const code = box.querySelector("#cpk_c").value.trim().toUpperCase(), desc = box.querySelector("#cpk_d").value.trim().toUpperCase(), bc = box.querySelector("#cpk_b").value.trim();
+      const err = m => box.querySelector("#cpk_e").innerHTML = `<div class="errbox">${esc(m)}</div>`;
+      if(!code) return err(t("itemCodeH")); if(!desc) return err(t("itemDesc"));
+      if(itemOf(code)) return err(`${code}: ${t("itemExists")}`);
+      if(bc && !/^[0-9A-Za-z-]{4,40}$/.test(bc)) return err(t("barcode")+": 4-40 A-Z / 0-9");
+      if(bc && (S.items||[]).find(i=>i.barcode===bc)) return err(`${t("barcode")} ${bc} = ${(S.items||[]).find(i=>i.barcode===bc).code}`);
+      const { data, error } = await sb.from("items").insert({ code, kind, description:desc, barcode:bc||null, customer:(c.customer||"").trim().toUpperCase()||null, notes:t("libFromJob") }).select().single();
+      if(error) return err(errMsg(error));
+      if(!itemOf(data.code)) S.items.push(data); toast(`${data.code} · ${t("saved")}`); pick(data.code);
+    };
+  };
+  inp.addEventListener("focus", () => { box.classList.remove("hidden"); draw(); });
+  inp.addEventListener("input", () => { if(!box.classList.contains("hidden")) draw(); });
+  inp.addEventListener("keydown", e => { if(e.key==="Escape") close(); if(e.key==="Enter" && !adding){ const f = box.querySelector(".cpk-i"); if(f && inp.value.trim()){ e.preventDefault(); pick(f.dataset.c); } } });
+  const outside = e => { if(!document.body.contains(inp)){ document.removeEventListener("pointerdown", outside, true); return; } if(e.target!==inp && !box.contains(e.target)) close(); };
+  document.addEventListener("pointerdown", outside, true);
 }
 function renderItems(m){
   S.itemQ = S.itemQ || ""; S.itemK = S.itemK || "ALL";
@@ -1198,6 +1256,8 @@ function adminEditForm(j){
     <div id="aerr"></div>
     <div class="grid2" style="margin-top:14px"><button type="button" class="btn ghost" id="ac">${t("cancel")}</button><button class="btn primary" id="as">${t("save")}</button></div></form>`;
   sheet(`${t("adminEdit")} · ${esc(j.job_no)}`, body, "data-wide");
+  const actx = () => ({ product: ($("#a_product")||{}).value||j.product, customer: ($("#a_customer")||{}).value||j.customer });
+  codePicker($("#a_item_code"), "WIP", actx); codePicker($("#a_pack_item_code"), "FG", actx);
   const edMix = joEditor($("#ed_mix"), j.jo_mix||[], $("#ed_mix_n"), () => $("#a_batches") ? (parseInt($("#a_batches").value)||0) : j.batches);
   const edPack = joEditor($("#ed_pack"), j.jo_pack||[], $("#ed_pack_n"), () => Math.max((j.jo_pack||[]).length,1));
   const pq=$("#a_pack_qty"), pu=$("#a_pack_uom"), pw=$("#a_pack_unit_kg"), po=$("#a_packing_output");
@@ -1249,10 +1309,10 @@ function openJobForm(j){
     <datalist id="dl_p">${products.map(p=>`<option value="${esc(p)}">`).join("")}</datalist>
     <label class="f">${t("customer")}</label><input type="text" id="j_customer" list="dl_c" value="${esc(j?.customer||"")}" required autocapitalize="characters">
     <datalist id="dl_c">${customers.map(p=>`<option value="${esc(p)}">`).join("")}</datalist>
-    <label class="f">${t("itemCode")}</label><input type="text" id="j_item" list="dl_i" value="${esc(j?.item_code||"")}" autocapitalize="characters">
-    <datalist id="dl_i">${[...new Set([...(S.items||[]).filter(x=>x.active&&x.kind==="WIP").map(x=>x.code), ...itemCodes])].sort().map(c=>`<option value="${esc(c)}">${esc(itemOf(c)?.description||"")}</option>`).join("")}</datalist><div class="muted small" id="j_item_h"></div>
-    <div id="j_pitw"><label class="f">${t("packItemCode")}</label><input type="text" id="j_pitem" list="dl_pi" value="${esc(j?.pack_item_code||"")}" autocapitalize="characters">
-    <datalist id="dl_pi">${[...new Set([...(S.items||[]).filter(x=>x.active&&x.kind==="FG").map(x=>x.code), ...S.jobs.map(x=>x.pack_item_code).filter(Boolean)])].sort().map(c=>`<option value="${esc(c)}">${esc(itemOf(c)?.description||"")}</option>`).join("")}</datalist><div class="muted small" id="j_pitem_h"></div></div>
+    <label class="f">${t("itemCode")}</label><input type="text" id="j_item" value="${esc(j?.item_code||"")}" autocapitalize="characters">
+<div class="muted small" id="j_item_h"></div>
+    <div id="j_pitw"><label class="f">${t("packItemCode")}</label><input type="text" id="j_pitem" value="${esc(j?.pack_item_code||"")}" autocapitalize="characters">
+<div class="muted small" id="j_pitem_h"></div></div>
     <div class="muted small" style="margin-top:4px">${t("itemHelp")}</div>
     <label class="f">${t("joMix")} <span class="muted" id="j_mix_n"></span></label><div id="j_mix"></div>
     <div class="card" style="padding:10px 12px;margin-top:10px"><div class="row" style="justify-content:space-between"><span class="muted">${t("total")}</span><b id="j_total">-</b></div>
@@ -1287,9 +1347,10 @@ function openJobForm(j){
   };
   ["#j_product","#j_customer","#j_item"].forEach(s=>$(s).addEventListener("change", () => setTimeout(autoPItem, 0)));
   const hint = (inp, out) => { const c = $(inp).value.trim().toUpperCase(); const x = itemOf(c);
-    $(out).innerHTML = !c ? "" : x ? `✓ ${esc(x.description)}${x.barcode?` · ${esc(x.barcode)}`:""}${x.active?"":` · ${t("inactive")}`}` : `<span style="color:var(--warn)">${perm("item_library")?t("notInLib"):t("notInLib").split(". ")[0]+"."}</span>${perm("item_library")?` <button type="button" class="btn ghost" style="min-height:30px;padding:3px 10px;margin-left:4px" data-addlib="${inp}">＋ ${t("addToLib")}</button>`:""}`;
-    const b = $(out).querySelector("[data-addlib]"); if(b) b.onclick = async () => { b.disabled = true; try{ await addLibCode(c, inp==="#j_pitem"?"FG":"WIP", $("#j_product").value, $("#j_customer").value); toast(`${c} · ${t("saved")}`); }catch(e){ toast(errMsg(e), true); } hint(inp, out); }; };
+    $(out).innerHTML = !c ? "" : x ? `✓ ${esc(x.description)}${x.barcode?` · ${esc(x.barcode)}`:""}${x.active?"":` · ${t("inactive")}`}` : `<span style="color:var(--warn)">${perm("item_library")?t("notInLib"):t("notInLib").split(". ")[0]+"."}</span>`; };
   const hI = () => hint("#j_item","#j_item_h"), hP = () => hint("#j_pitem","#j_pitem_h");
+  const jctx = () => ({ product: $("#j_product").value, customer: $("#j_customer").value });
+  codePicker($("#j_item"), "WIP", jctx); codePicker($("#j_pitem"), "FG", jctx);
   $("#j_item").addEventListener("input", hI); $("#j_item").addEventListener("change", ()=>setTimeout(hI,0)); $("#j_pitem").addEventListener("input", hP); $("#j_pitem").addEventListener("change", ()=>setTimeout(()=>{ hP(); hI(); },0));
   ["#j_product","#j_customer"].forEach(s=>$(s).addEventListener("change", ()=>setTimeout(()=>{ hI(); hP(); },0)));
   $("#j_item").addEventListener("change", () => { const x = itemOf($("#j_item").value); if(x && !$("#j_product").value.trim()) $("#j_product").value = x.description; });
