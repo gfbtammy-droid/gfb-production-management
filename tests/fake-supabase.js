@@ -16,7 +16,7 @@ const T={
  loss_reports:[
   {id:51,report_no:"LOSS-0051",occurred_at:new Date().toISOString(),job_id:1,stage:"PACKING",loss_type:"SPILLAGE",material:"POWDER",qty_kg:2.5,uom:"KG",status:"OPEN",reporter_name:"Demo"},
   {id:52,report_no:"LOSS-0052",occurred_at:new Date().toISOString(),job_id:1,stage:"PACKING",loss_type:"SPILLAGE",material:"POWDER",qty_kg:500,uom:"G",status:"OPEN",reporter_name:"Demo"},
-  {id:53,report_no:"LOSS-0053",occurred_at:new Date().toISOString(),job_id:2,stage:"PACKING",loss_type:"PACKAGING",material:"LAMINATED FILM",qty_kg:2,uom:"ROLL",status:"OPEN",reporter_name:"Demo"}], machines:[{id:1,name:"AUTOPACK 1",active:true,sort_order:1}], app_settings:[],
+  {id:53,report_no:"LOSS-0053",occurred_at:new Date().toISOString(),job_id:2,stage:"PACKING",loss_type:"PACKAGING",material:"LAMINATED FILM",qty_kg:2,uom:"ROLL",status:"OPEN",reporter_name:"Demo"}], machines:[{id:1,name:"AUTOPACK 1",active:true,sort_order:1},{id:2,name:"REPACK / REWORK",active:true,sort_order:2}], app_settings:[],
  items:[{code:"WIP0021",kind:"WIP",description:"BELGIUM CHOCOLATE (P4)",active:true},{code:"FG0102",kind:"FG",description:"BELGIUM CHOCOLATE 1KG X 10",barcode:"9556789012347",customer:"DEMO CAFE",pack_size:"1 KG x 10",uom:"CTN",active:true}],
  role_permissions:[], app_users:[{user_id:"u1",active:true,username:"admin",full_name:"Demo Admin",role:"admin",notify_email:"admin@test.example"},{user_id:"u2",active:true,username:"production",full_name:"Production Sup",role:"supervisor",notify_email:"prod@test.example"},{user_id:"u3",active:true,username:"inventory",full_name:"Inventory Ctrl",role:"operation"}], access_log:[]};
 let nid=100;

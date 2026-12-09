@@ -1353,7 +1353,10 @@ function openJobForm(j){
   };
   const edMixR = rowsEditor($("#j_mix"), mixInit, {kg:true, onChange:()=>calc(), afterFill:n=>edPack&&edPack.fillFrom(n)});
   edPack = rowsEditor($("#j_pack"), packInit.length?packInit:[{jo:"", kg:""}], {kg:true, countLabel:t("packJobs"), max:20, onChange:()=>calc()});
-  $("#j_bulk").onchange=calc; $("#j_type").onchange=calc; $("#j_rqty").oninput=calc; calc();
+  const RW = "REPACK / REWORK", hasRW = () => [...$("#j_machine").options].some(o=>o.value===RW);
+  $("#j_bulk").onchange=calc;
+  $("#j_type").onchange=()=>{ if($("#j_type").value==="REPACK" && hasRW()) $("#j_machine").value = RW; calc(); };
+  $("#j_machine").addEventListener("change", () => { if($("#j_machine").value===RW && $("#j_type").value!=="REPACK"){ $("#j_type").value = "REPACK"; calc(); } }); $("#j_rqty").oninput=calc; calc();
   codePicker($("#j_src"), "ALL", () => ({ product: $("#j_srcn").value || $("#j_product").value, customer: $("#j_customer").value }));
   const srcHint = () => { if(!$("#j_src")) return; const c=$("#j_src").value.trim().toUpperCase(), x=itemOf(c); $("#j_src_h").innerHTML = !c ? "" : x ? `✓ ${esc(x.kind)} · ${esc(x.description)}` : `<span style="color:var(--warn)">${t("notInLib").split(". ")[0]}.</span>`; };
   $("#j_src").addEventListener("input", srcHint);
