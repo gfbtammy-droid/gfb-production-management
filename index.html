@@ -1946,7 +1946,29 @@ const GUIDE = {
    <tr><td><b>Lihat Sahaja</b></td><td>Lihat semua maklumat. Tidak boleh ubah apa-apa.</td></tr>
    <tr><td><b>Admin</b></td><td>Semua di atas, serta urus pengguna, mesin dan tetapan.</td></tr></table>
    <p class="muted small">Ini tetapan asal. Admin boleh menukar apa yang setiap peranan boleh buat di <b>Lagi → Tetapan Akses</b>. Butang yang anda lihat bergantung kepada tetapan ini.</p>`},
-  {id:"planner", roles:["planner","admin"], h:"4. Perancang: cipta dan urus job", b:`
+  {id:"viewer", roles:["viewer"], h:"4. Lihat Sahaja: cari dan semak job", b:`
+   <p>Peranan <b>Lihat Sahaja</b> boleh melihat semua job, laporan dan papan pemuka, tetapi tidak boleh ubah apa-apa. Tiada butang tindakan akan kelihatan, dan itu memang normal.</p>
+   <p><b>Cari job</b></p>
+   <ol><li>Buka tab <b>Job</b>.</li>
+   <li>Taip dalam kotak carian: nama produk, kod item, pelanggan, nombor projek (W-xxxx) atau nombor JOB / batch.</li>
+   <li>Tapis ikut mesin dengan menu <b>Mesin</b>.</li>
+   <li>Tekan cip di atas senarai untuk tapis ikut status: <b>Aktif</b>, <b>Menunggu pembungkusan</b>, <b>QC belum direkod</b>, setiap status, atau <b>Semua</b>.</li>
+   <li>Di PC, klik tajuk lajur untuk susun senarai.</li></ol>
+   <p><b>Baca senarai job</b></p>
+   <ul><li><b>Bar kemajuan</b> (6 petak): Perancangan → Dilepaskan → Dalam Proses → Siap → Dipindahkan → Ditutup.</li>
+   <li><b>Menunggu pembungkusan</b>: sudah dicampur tetapi belum dibungkus, dengan bilangan hari menunggu.</li>
+   <li><b>QC belum direkod</b>: job Siap atau Dipindahkan tetapi keputusan QC belum dimasukkan.</li>
+   <li><b>♻ REPACK</b>: job bungkus semula / rework, tiada JOB Mixing.</li>
+   <li><b>Kod Item Akhir</b>: kod FG pembungkusan, atau kod campuran jika tiada JOB Packing.</li></ul>
+   <p><b>Butiran job</b>: tekan mana-mana job untuk lihat kod item, nombor JOB Mixing dan Packing, output campuran dan pembungkusan, pembaziran, keputusan QC dengan foto / PDF, laporan kerugian berkaitan dan sejarah perubahan.</p>
+   <p><b>Tab lain</b></p>
+   <ul><li><b>Papan Pemuka</b>: dirancang vs output bulan ini dan operasi semasa (lihat seksyen 10).</li>
+   <li><b>Pembaziran</b>: pembaziran setiap job dan bulan.</li>
+   <li><b>Kerugian</b>: semua laporan kerugian dan statusnya (Disediakan → Disemak → Disahkan). Anda boleh buka dan cetak, tetapi tidak boleh lapor atau sahkan.</li>
+   <li><b>Lagi → Perpustakaan Kod Item</b>: cari kod WIP / FG, keterangan atau kod bar. Anda boleh lihat sahaja.</li>
+   <li><b>Lagi → Muat turun CSV</b>: muat turun senarai job untuk Excel.</li></ul>
+   <p class="muted small">Perlu kemas kini sesuatu? Hubungi perancang atau penyelia, atau minta Admin tukar peranan anda.</p>`},
+  {id:"planner", roles:["planner","admin"], h:"5. Perancang: cipta dan urus job", b:`
    <ol><li>Di skrin <b>Job</b> (PC), klik <b>+ Job Baru</b>.</li>
    <li>Pilih <b>Mesin</b>, <b>Tarikh Pelan</b>, taip <b>Produk</b> dan <b>Pelanggan</b> (senarai cadangan akan muncul).</li>
    <li>Isi <b>Kuantiti / Kelompok</b> dan <b>Bil. Kelompok</b>. Jumlah dikira sendiri. Satu job boleh ada sehingga 99 kelompok, jadi tidak perlu pecah pesanan kepada beberapa baris.</li>
@@ -1955,18 +1977,18 @@ const GUIDE = {
    <p><b>Nombor JOB dikeluarkan secara automatik</b>: satu JOB campuran bagi setiap kelompok dan satu JOB pembungkusan, dipapar sebagai JOB-xxxxx. JOB campuran juga nombor kelompok inventori (B/N). No. projek berjalan ialah W-xxxx. Jangan taip nombor JOB.</p>
    <p><b>Ubah pelan</b> hanya dibenarkan semasa Perancangan atau Dilepaskan. Jika kelompok ditambah, JOB baru ditambah sendiri. Selepas campuran bermula, pelan dikunci.</p>
    <p><b>Tutup job</b> apabila status Siap atau Dipindahkan. Jika pembaziran tidak dijelaskan melebihi sasaran, sistem minta punca dahulu.</p>`},
-  {id:"supervisor", roles:["supervisor","operation","admin"], h:"5. Penyelia / Operasi: kemas kini pengeluaran", b:`
+  {id:"supervisor", roles:["supervisor","operation","admin"], h:"6. Penyelia / Operasi: kemas kini pengeluaran", b:`
    <ol><li>Buka job yang <b>Dilepaskan</b> dan tekan <b>Mula campuran</b>. Tarikh hari ini diisi sendiri.</li>
    <li>Selepas campuran, tekan <b>Rekod output campuran</b> dan isi KG sebenar bagi <b>setiap kelompok (B/N)</b>. Nombor JOB campuran, contohnya JOB-20499, juga nombor kelompok inventori B/N 20499. Jumlah dikira sendiri.</li>
    <li>Selepas pembungkusan, tekan <b>Rekod output pembungkusan</b> (atau <b>Rekod output barang siap</b> untuk job pukal). Pilih UOM: KG, Pek, Beg atau Karton. Untuk Pek / Beg / Karton, isi juga KG seunit; sistem tukar kepada KG untuk kiraan pembaziran.</li>
    <li>Tekan <b>Tanda siap</b>. Sistem akan minta output yang belum diisi.</li>
    <li>Apabila dihantar ke stor, tekan <b>Pindah ke stor (TO)</b> dan isi No. TO REQ.</li></ol>
    <p>Jika varians melebihi sasaran, tekan <b>Isi punca pembaziran</b> dan tulis punca serta tindakan. Silap rekod? Tekan <b>Buka semula</b> semasa status Siap.</p>`},
-  {id:"qc", roles:["supervisor","operation","admin"], h:"6. Keputusan QC dan pengesahan pembaziran", b:`
+  {id:"qc", roles:["supervisor","operation","admin"], h:"7. Keputusan QC dan pengesahan pembaziran", b:`
    <ul><li>Buka job dan tekan <b>Rekod keputusan QC</b>: PASS, HOLD atau FAIL, dengan tarikh dan catatan.</li>
    <li><b>HOLD atau FAIL menyekat pemindahan ke stor</b> sehingga keputusan ditukar kepada PASS.</li>
    <li>Untuk job yang pembaziran melebihi sasaran dan sudah ada punca, tekan <b>Sahkan pembaziran</b>.</li></ul>`},
-  {id:"waste", roles:["all"], h:"7. Pembaziran: cara dikira", b:`
+  {id:"waste", roles:["all"], h:"8. Pembaziran: cara dikira", b:`
    <ul><li><b>Varians (KG)</b> = output campuran − output pembungkusan. Dikira automatik.</li>
    <li><b>Varians %</b> = varians ÷ output campuran.</li>
    <li><b>Kadar pembaziran bulanan</b> = jumlah varians ÷ jumlah output campuran bagi job yang dibungkus dalam bulan itu.</li>
@@ -1974,7 +1996,7 @@ const GUIDE = {
    <li>Hanya varians tidak dijelaskan yang melebihi sasaran (asal 1.0%) akan ditanda <b>Perlu punca</b> dan menyekat penutupan job.</li>
    <li>Gred: Diterima ≤ sasaran · Pantau ≤ 2× · Perlu Tindakan ≤ 5× · Kritikal &gt; 5×.</li>
    <li>Job pembungkusan pukal dan job repack tidak dikira dalam kadar pembaziran kerana tiada dua output untuk dibandingkan.</li></ul>`},
-  {id:"loss", roles:["all"], h:"8. Laporan Kerugian", b:`
+  {id:"loss", roles:["all"], h:"9. Laporan Kerugian", b:`
    <ol><li>Tekan <b>+ Lapor Kerugian</b> di menu Kerugian, atau dari dalam job (butang ⚠ Lapor Kerugian).</li>
    <li>Pilih job (atau "Tiada job" untuk bahan mentah di stor), peringkat dan jenis kerugian.</li>
    <li>Isi bahan, KG hilang, masa, apa yang berlaku dan tindakan segera.</li>
@@ -1982,19 +2004,19 @@ const GUIDE = {
    <li>Simpan. Nombor LOSS-xxxx diberi automatik.</li></ol>
    <p><b>Keputusan bahan</b> (Buang / Proses semula / Kuarantin / Kembali ke stok) ditandatangani oleh <b>penyelia pengeluaran, operasi atau admin</b> sahaja. Laporan tidak boleh ditutup tanpa keputusan, dan dikunci selepas ditutup.</p>
    <p class="muted small">Kecederaan pekerja dilapor dalam daftar insiden DOSH (CMMS), bukan di sini.</p>`},
-  {id:"dash", roles:["all"], h:"9. Papan Pemuka", b:`
+  {id:"dash", roles:["all"], h:"10. Papan Pemuka", b:`
    <ul><li><b>Dirancang</b>: jumlah KG job mengikut tarikh pelan dalam bulan dipilih.</li>
    <li><b>Output</b>: KG dibungkus mengikut tarikh pembungkusan sebenar (pukal: output campuran).</li>
    <li><b>Pencapaian</b> = Output ÷ Dirancang.</li>
    <li>Klik mana-mana status di <b>Operasi Semasa</b> untuk terus ke senarai job itu.</li></ul>`},
-  {id:"admin", roles:["admin"], h:"10. Admin: pengguna dan tetapan", b:`
+  {id:"admin", roles:["admin"], h:"11. Admin: pengguna dan tetapan", b:`
    <ul><li><b>Tambah pengguna</b>: Lagi → Pengguna → + Tambah Pengguna. Isi nama, nama pengguna, peranan dan kata laluan sementara (minimum 8 aksara). Beri butiran kepada pekerja.</li>
    <li><b>Lupa kata laluan</b>: buka pengguna itu dan isi kata laluan baru.</li>
    <li><b>Pekerja berhenti</b>: tukar kepada OFF. Sejarah mereka kekal.</li>
    <li><b>Sasaran pembaziran</b> dan senarai <b>mesin</b> boleh diubah di Lagi → Tetapan.</li>
    <li><b>Muat turun CSV</b> untuk job dan laporan kerugian (boleh dibuka dalam Excel).</li>
    <li><b>Ubah (Admin)</b> di dalam setiap job: betulkan mana-mana medan, termasuk job lama, nombor JOB, output dan status. Semua perubahan direkod dalam Sejarah.</li></ul>`},
-  {id:"faq", roles:["all"], h:"11. Soalan lazim", b:`
+  {id:"faq", roles:["all"], h:"12. Soalan lazim", b:`
    <p><b>Mesej merah "tidak boleh menukar…"</b>: peranan anda tidak dibenarkan untuk langkah itu. Minta orang yang betul atau admin.</p>
    <p><b>Data tidak muncul</b>: semak titik hijau di atas, kemudian muat semula halaman.</p>
    <p><b>Tersilap isi output</b>: penyelia boleh rekod semula output selagi job belum Dipindahkan. Selepas itu, minta admin.</p>
@@ -2026,7 +2048,29 @@ const GUIDE = {
    <tr><td><b>View Only</b></td><td>See everything. Cannot change anything.</td></tr>
    <tr><td><b>Admin</b></td><td>All of the above, plus users, machines and settings.</td></tr></table>
    <p class="muted small">These are the default settings. Admin can change what each role can do under <b>More → Access Settings</b>. The buttons you see follow these settings.</p>`},
-  {id:"planner", roles:["planner","admin"], h:"4. Planner: create and manage jobs", b:`
+  {id:"viewer", roles:["viewer"], h:"4. View Only: find and check jobs", b:`
+   <p>The <b>View Only</b> role can see all jobs, reports and the dashboard, but cannot change anything. You will not see any action buttons, and that is normal.</p>
+   <p><b>Find a job</b></p>
+   <ol><li>Open the <b>Jobs</b> tab.</li>
+   <li>Type in the search box: product name, item code, customer, project number (W-xxxx) or JOB / batch number.</li>
+   <li>Filter by machine with the <b>Machine</b> menu.</li>
+   <li>Tap a chip above the list to filter by status: <b>Active</b>, <b>Waiting to pack</b>, <b>QC pending</b>, each status, or <b>All</b>.</li>
+   <li>On PC, click a column heading to sort the list.</li></ol>
+   <p><b>Reading the job list</b></p>
+   <ul><li><b>Progress bar</b> (6 blocks): Planning → Released → In Process → Done → Transferred → Closed.</li>
+   <li><b>Waiting to pack</b>: mixed but not packed yet, with the number of days waiting.</li>
+   <li><b>QC pending</b>: job is Done or Transferred but no QC result has been entered yet.</li>
+   <li><b>♻ REPACK</b>: a repack / rework job, with no JOB Mixing.</li>
+   <li><b>Final Item Code</b>: the packing (FG) code, or the mixing code when there is no JOB Packing.</li></ul>
+   <p><b>Job detail</b>: tap any job to see its item codes, JOB Mixing and Packing numbers, mixing and packing output, wastage, QC result with photos / PDF, linked loss reports and change history.</p>
+   <p><b>Other tabs</b></p>
+   <ul><li><b>Dashboard</b>: planned vs output for the month and live operations (see section 10).</li>
+   <li><b>Wastage</b>: wastage per job and per month.</li>
+   <li><b>Losses</b>: all loss reports and their status (Prepared → Checked → Verified). You can open and print them, but not report or verify.</li>
+   <li><b>More → Item Code Library</b>: look up a WIP / FG code, description or barcode. View only.</li>
+   <li><b>More → Download CSV</b>: download the job list for Excel.</li></ul>
+   <p class="muted small">Need something updated? Contact the planner or supervisor, or ask Admin to change your role.</p>`},
+  {id:"planner", roles:["planner","admin"], h:"5. Planner: create and manage jobs", b:`
    <ol><li>On the <b>Jobs</b> screen (PC), click <b>+ New Job</b>.</li>
    <li>Choose the <b>Machine</b> and <b>Plan Date</b>, and type the <b>Product</b> and <b>Customer</b> (suggestions appear as you type).</li>
    <li>Enter <b>Qty per Batch</b> and <b>No. of Batches</b>. The total is calculated for you. One job can hold up to 99 batches, so there is no need to split an order across rows.</li>
@@ -2035,18 +2079,18 @@ const GUIDE = {
    <p><b>JOB numbers are issued automatically</b>: one JOB Mixing per batch plus one JOB Packing, shown as JOB-xxxxx. Each JOB Mixing is also the inventory batch number (B/N). The project running number is W-xxxx. Do not type JOB numbers.</p>
    <p><b>Edit plan</b> is allowed only in Planning or Released. Adding batches adds new JOB numbers automatically. Once mixing starts, the plan is locked.</p>
    <p><b>Close job</b> when it is Done or Transferred. If unexplained wastage is above target, the system asks for a cause first.</p>`},
-  {id:"supervisor", roles:["supervisor","operation","admin"], h:"5. Supervisor / Operation: update production", b:`
+  {id:"supervisor", roles:["supervisor","operation","admin"], h:"6. Supervisor / Operation: update production", b:`
    <ol><li>Open a <b>Released</b> job and press <b>Start mixing</b>. Today's date is filled in.</li>
    <li>After mixing, press <b>Record mixing output</b> and enter the actual KG for <b>each batch (B/N)</b>. The JOB Mixing number, e.g. JOB-20499, is also the inventory batch number B/N 20499. The total is calculated for you.</li>
    <li>After packing, press <b>Record packing output</b> (or <b>Record finished goods output</b> for bulk jobs). Choose the UOM: KG, Pack, Bag or Carton. For Pack / Bag / Carton, also enter the KG per unit; the system converts it to KG for the wastage calculation.</li>
    <li>Press <b>Mark done</b>. The system asks for any output still missing.</li>
    <li>When sent to store, press <b>Transfer to store (TO)</b> and enter the TO REQ No.</li></ol>
    <p>If the variance is above target, press <b>Enter wastage cause</b> and write the cause and action. Entered something wrong? Press <b>Reopen</b> while the job is Done.</p>`},
-  {id:"qc", roles:["supervisor","operation","admin"], h:"6. QC result and wastage verification", b:`
+  {id:"qc", roles:["supervisor","operation","admin"], h:"7. QC result and wastage verification", b:`
    <ul><li>Open the job and press <b>Record QC result</b>: PASS, HOLD or FAIL, with date and remarks.</li>
    <li><b>HOLD or FAIL blocks the transfer to store</b> until the result is changed to PASS.</li>
    <li>For jobs over the wastage target that already have a cause, press <b>Verify wastage</b>.</li></ul>`},
-  {id:"waste", roles:["all"], h:"7. Wastage: how it is calculated", b:`
+  {id:"waste", roles:["all"], h:"8. Wastage: how it is calculated", b:`
    <ul><li><b>Variance (KG)</b> = mixing output − packing output. Calculated automatically.</li>
    <li><b>Variance %</b> = variance ÷ mixing output.</li>
    <li><b>Monthly wastage rate</b> = total variance ÷ total mixing output for jobs packed in that month.</li>
@@ -2054,7 +2098,7 @@ const GUIDE = {
    <li>Only unexplained variance above the target (default 1.0%) is flagged <b>Needs cause</b> and blocks closing the job.</li>
    <li>Grades: Acceptable ≤ target · Monitor ≤ 2× · Action Required ≤ 5× · Critical &gt; 5×.</li>
    <li>Bulk packing and repack jobs are left out of the wastage rate because there are not two outputs to compare.</li></ul>`},
-  {id:"loss", roles:["all"], h:"8. Production Loss Reports", b:`
+  {id:"loss", roles:["all"], h:"9. Production Loss Reports", b:`
    <ol><li>Press <b>+ Report Loss</b> on the Losses screen, or from inside a job (the ⚠ Report Loss button).</li>
    <li>Choose the job (or "No job" for raw material in the store), the stage and the type of loss.</li>
    <li>Enter the material, KG lost, time, what happened and the immediate action.</li>
@@ -2062,19 +2106,19 @@ const GUIDE = {
    <li>Save. A LOSS-xxxx number is issued automatically.</li></ol>
    <p>The <b>disposition</b> (Dispose / Rework / Quarantine / Return to stock) is signed off by a <b>production supervisor, operation or admin</b> only. A report cannot be closed without one, and is locked once closed.</p>
    <p class="muted small">Injuries to staff go in the DOSH incident register (CMMS), not here.</p>`},
-  {id:"dash", roles:["all"], h:"9. Dashboard", b:`
+  {id:"dash", roles:["all"], h:"10. Dashboard", b:`
    <ul><li><b>Planned</b>: total KG of jobs by plan date in the selected month.</li>
    <li><b>Output</b>: KG packed, by actual packing date (bulk jobs: mixing output).</li>
    <li><b>Achievement</b> = Output ÷ Planned.</li>
    <li>Click any status under <b>Live Operations</b> to jump to that job list.</li></ul>`},
-  {id:"admin", roles:["admin"], h:"10. Admin: users and settings", b:`
+  {id:"admin", roles:["admin"], h:"11. Admin: users and settings", b:`
    <ul><li><b>Add a user</b>: More → Users → + Add User. Enter the name, username, role and a temporary password (at least 8 characters). Give the details to the staff member.</li>
    <li><b>Forgotten password</b>: open that user and enter a new password.</li>
    <li><b>Staff who leave</b>: switch them to OFF. Their history is kept.</li>
    <li><b>Wastage target</b> and the <b>machine</b> list can be changed under More → Settings.</li>
    <li><b>Download CSV</b> for jobs and loss reports (opens in Excel).</li>
    <li><b>Edit (Admin)</b> inside every job: correct any field, including old jobs, JOB numbers, outputs and status. All changes are recorded in History.</li></ul>`},
-  {id:"faq", roles:["all"], h:"11. FAQ", b:`
+  {id:"faq", roles:["all"], h:"12. FAQ", b:`
    <p><b>Red message "cannot change…"</b>: your role is not allowed to do that step. Ask the right person or the admin.</p>
    <p><b>Data not showing</b>: check the green dot at the top, then refresh the page.</p>
    <p><b>Wrong output entered</b>: a supervisor can re-record outputs until the job is Transferred. After that, ask the admin.</p>
