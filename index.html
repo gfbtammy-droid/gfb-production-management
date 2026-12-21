@@ -345,7 +345,7 @@ const T = {
   alreadyPacked:"Sudah dibungkus", thisRun:"Kuantiti larian ini", newTotal:"Jumlah baru", packComplete:"Pembungkusan selesai (tiada baki lagi)",
   packCompleteHelp:"Kosongkan tanda jika masih ada baki untuk dibungkus di bawah JOB Pembungkusan yang sama. Pembaziran hanya dikira selepas selesai.",
   usernameLogin:"Nama pengguna (untuk log masuk) - a-z, 0-9, . _ -", fullNameDisp:"Nama penuh (paparan sahaja, bukan untuk log masuk)",
-  daily:"Harian", monthly:"Bulanan", outRep:"Muat turun laporan output (campuran dan pembungkusan berasingan)", xlsxFail:"Fail Excel tidak dapat dimuatkan. Semak sambungan internet.", mixedKg:"Dicampur", doneJobs:"Job siap", releasedDay:"Dilepas", transferredDay:"Dipindah", lossesDay:"Kerugian dilapor",
+  daily:"Harian", monthly:"Bulanan", outRep:"Muat turun laporan output (campuran dan pembungkusan berasingan)", outRepBtn:"Laporan output", outRepT:"Muat turun laporan output", outRepHelp:"Pilih tempoh. Campuran dan pembungkusan diasingkan. Lebih dari satu hari termasuk ringkasan harian.", onScreen:"Seperti di skrin", thisWeek:"Minggu ini", thisMonth:"Bulan ini", lastMonth:"Bulan lepas", dateFrom:"Dari tarikh", dateTo:"Hingga tarikh", daysN:"hari", max366:"Tempoh maksimum 366 hari.", xlsxFail:"Fail Excel tidak dapat dimuatkan. Semak sambungan internet.", mixedKg:"Dicampur", doneJobs:"Job siap", releasedDay:"Dilepas", transferredDay:"Dipindah", lossesDay:"Kerugian dilapor",
   trend14:"Trend 14 hari", dailyMonth:"Output harian", doneToday:"Job siap pada hari ini", packedToday:"Output dibungkus pada hari ini", plannedToday:"Job dirancang untuk hari ini",
   batchesN:"kelompok", jobsN:"job", todayBtn:"Hari ini", clickDay:"Klik hari untuk butiran",
   access:"Tetapan Akses", task:"Tugas", accessHelp:"Tanda untuk benarkan. Perubahan berkuat kuasa serta-merta; pengguna perlu muat semula halaman untuk melihat butang baru. Admin sentiasa ada akses penuh.",
@@ -412,7 +412,7 @@ const T = {
   alreadyPacked:"Already packed", thisRun:"This run quantity", newTotal:"New total", packComplete:"Packing complete (no balance left)",
   packCompleteHelp:"Untick if there is still a balance to pack under the same JOB Packing. Wastage is only calculated once complete.",
   usernameLogin:"Username (for sign in) - a-z, 0-9, . _ -", fullNameDisp:"Full name (display only, not for sign in)",
-  daily:"Daily", monthly:"Monthly", outRep:"Download output report (mixing and packing separately)", xlsxFail:"The Excel library could not load. Check the internet connection.", mixedKg:"Mixed", doneJobs:"Jobs done", releasedDay:"Released", transferredDay:"Transferred", lossesDay:"Losses reported",
+  daily:"Daily", monthly:"Monthly", outRep:"Download output report (mixing and packing separately)", outRepBtn:"Output report", outRepT:"Download output report", outRepHelp:"Choose the period. Mixing and packing are kept apart. More than one day includes a summary by day.", onScreen:"As on screen", thisWeek:"This week", thisMonth:"This month", lastMonth:"Last month", dateFrom:"From date", dateTo:"To date", daysN:"days", max366:"The longest period is 366 days.", xlsxFail:"The Excel library could not load. Check the internet connection.", mixedKg:"Mixed", doneJobs:"Jobs done", releasedDay:"Released", transferredDay:"Transferred", lossesDay:"Losses reported",
   trend14:"14-day trend", dailyMonth:"Daily output", doneToday:"Jobs done on this day", packedToday:"Output packed on this day", plannedToday:"Jobs planned for this day",
   batchesN:"batches", jobsN:"jobs", todayBtn:"Today", clickDay:"Click a day for details",
   access:"Access Settings", task:"Task", accessHelp:"Tick to allow. Changes apply immediately; users need to refresh the page to see new buttons. Admin always has full access.",
@@ -1480,9 +1480,7 @@ function monthStats(m){
 }
 const dashToggle = () => `<div class="seg"><button data-dm="day" class="${S.dashMode==="day"?"on":""}">${t("daily")}</button><button data-dm="month" class="${S.dashMode!=="day"?"on":""}">${t("monthly")}</button></div>`;
 function dashWire(m){
-  const rp = () => S.dashMode==="day" ? ["day", S.day||today()] : ["month", S.month||today().slice(0,7)];
-  if($("#repX")) $("#repX").onclick = async () => { const b=$("#repX"); b.disabled = true; try{ await outputExcel(...rp()); }catch(e){ toast(errMsg(e), true); } b.disabled = false; };
-  if($("#repP")) $("#repP").onclick = () => outputPdf(...rp());
+  if($("#repO")) $("#repO").onclick = openOutputReport;
   m.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{ S.dashMode=b.dataset.dm; store.set("gfbp_dash", S.dashMode); if(S.dashMode==="day" && !S.day) S.day=today(); renderDash(m); });
   m.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{ S.day=b.dataset.day; S.dashMode="day"; store.set("gfbp_dash","day"); renderDash(m); window.scrollTo(0,0); });
 }
@@ -1496,8 +1494,10 @@ function loadXlsx(){ if(window.XLSX) return Promise.resolve(); if(_xlsx) return 
   return _xlsx; }
 const MON_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const dmy = d => d ? `${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}` : "";
-function outputData(mode, period){
-  const inP = d => !!d && (mode==="day" ? d===period : d.slice(0,7)===period);
+const rangeDays = (from, to) => { const o=[]; for(let d=from; d<=to && o.length<400; d=addDays(d,1)) o.push(d); return o; };
+const isFullMonth = (from, to) => from.slice(8)==="01" && from.slice(0,7)===to.slice(0,7) && addDays(to,1).slice(8)==="01";
+function outputData(from, to){
+  const inP = d => !!d && d >= from && d <= to;
   const jobOf = id => S.jobs.find(j=>j.id===id);
   const withB = new Set(S.batches.map(b=>b.job_id));
   const mix = [];
@@ -1507,11 +1507,12 @@ function outputData(mode, period){
   mix.sort((a,b)=>a.d.localeCompare(b.d) || a.jo.localeCompare(b.jo, undefined, {numeric:true}));
   const pack = S.jobs.filter(j=>outputOf(j)!=null && inP(outputDate(j))).map(j=>({d:outputDate(j), j, kg:outputOf(j)}))
     .sort((a,b)=>a.d.localeCompare(b.d) || String(a.j.job_no).localeCompare(String(b.j.job_no), undefined, {numeric:true}));
-  const days = mode==="day" ? [period] : monthDays(period);
+  const days = rangeDays(from, to);
   const sum = days.map(d=>{ const m = mix.filter(x=>x.d===d), pk = pack.filter(x=>x.d===d);
     return {d, mixKg:m.reduce((a,x)=>a+x.kg,0), mixN:m.reduce((a,x)=>a+x.n,0), packKg:pk.reduce((a,x)=>a+x.kg,0), packN:pk.length}; });
-  const label = mode==="day" ? dmy(period) : `${MON_EN[Number(period.slice(5,7))-1]} ${period.slice(0,4)}`;
-  return {mode, period, mix, pack, sum, label};
+  const label = from===to ? dmy(from) : isFullMonth(from, to) ? `${MON_EN[Number(from.slice(5,7))-1]} ${from.slice(0,4)}` : `${dmy(from)} to ${dmy(to)}`;
+  const file = from===to ? from : isFullMonth(from, to) ? from.slice(0,7) : `${from}_to_${to}`;
+  return {from, to, multi: from!==to, mix, pack, sum, label, file};
 }
 const packType = j => isRepack(j) ? "Repack / Rework" : (j.bulk_packing ? "Bulk (no packing JOB)" : "Normal");
 const packQtyTxt = j => j.packing_output!=null && j.pack_uom && j.pack_uom!=="KG" && j.pack_qty!=null ? `${nf(j.pack_qty, j.pack_qty%1?2:0)} ${j.pack_uom}` : "";
@@ -1520,9 +1521,9 @@ const mixRow = x => [x.d, x.jo, x.j.job_no, x.j.product||"", x.j.item_code||"", 
 const packRow = x => [x.d, x.j.job_no, packType(x.j), x.j.product||"", finalCode(x.j)||x.j.item_code||"", x.j.customer||"", x.j.machine||"", (x.j.jo_pack||[]).map(JO).join(", "), packQtyTxt(x.j), x.kg, packRemark(x.j)];
 const MIX_H = ["Date","JOB Mixing (batch no.)","Project","Product","WIP Code","Customer","Machine / Line","Batches","Mixed (KG)"];
 const PACK_H = ["Date","Project","Job type","Product","Final Item Code","Customer","Machine / Line","JOB Packing","Packed qty","Packed (KG)","Remarks"];
-async function outputExcel(mode, period){
+async function outputExcel(from, to){
   await loadXlsx();
-  const R = outputData(mode, period), X = window.XLSX, wb = X.utils.book_new();
+  const R = outputData(from, to), X = window.XLSX, wb = X.utils.book_new();
   const serial = d => (Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10)) - Date.UTC(1899,11,30)) / 86400000;
   const who = S.me?.full_name || S.me?.username || "";
   const HEAD = 4, FIRST = 5; // header on row 4, data from row 5
@@ -1542,7 +1543,7 @@ async function outputExcel(mode, period){
     return {last};
   };
   const mixLast = FIRST + R.mix.length - 1, packLast = FIRST + R.pack.length - 1;
-  if(mode==="month"){
+  if(R.multi){
     const rng = (sh, c, l) => `${sh}!$${c}$${FIRST}:$${c}$${Math.max(l, FIRST)}`;
     sheetOf("Summary", ["Date","Mixed (KG)","Mixing batches","Packed (KG)","Jobs packed"], R.sum.map(x=>[x.d, x.mixKg, x.mixN, x.packKg, x.packN]), {
       sum:[1,2,3,4], kg:[1,3], w:[12,14,15,14,12],
@@ -1551,15 +1552,15 @@ async function outputExcel(mode, period){
   }
   sheetOf("Mixing", MIX_H, R.mix.map(mixRow), {sum:[7,8], kg:[8], w:[12,22,10,34,12,20,18,9,13]});
   sheetOf("Packing", PACK_H, R.pack.map(packRow), {sum:[9], kg:[9], w:[12,10,20,34,16,20,18,22,14,13,30]});
-  X.writeFile(wb, `GFB_Output_${period}.xlsx`, {compression:true});
+  X.writeFile(wb, `GFB_Output_${R.file}.xlsx`, {compression:true});
 }
-function outputPdf(mode, period){
-  const R = outputData(mode, period), who = S.me?.full_name || S.me?.username || "";
+function outputPdf(from, to){
+  const R = outputData(from, to), who = S.me?.full_name || S.me?.username || "";
   const n2 = v => nf(v, 2), tot = (L, k) => L.reduce((a,x)=>a+x[k],0);
   const mixKg = tot(R.mix,"kg"), mixN = tot(R.mix,"n"), packKg = tot(R.pack,"kg");
   const td = (v, n) => `<td${n?' class="n"':""}>${esc(v)}</td>`;
-  const sumTbl = mode==="month" ? `<h2>Summary by day</h2><table class="ort"><thead><tr><th>Date</th><th class="n">Mixed (KG)</th><th class="n">Mixing batches</th><th class="n">Packed (KG)</th><th class="n">Jobs packed</th></tr></thead><tbody>
-      ${R.sum.filter(x=>x.mixN||x.packN).map(x=>`<tr>${td(dmy(x.d))}${td(n2(x.mixKg),1)}${td(x.mixN,1)}${td(n2(x.packKg),1)}${td(x.packN,1)}</tr>`).join("") || `<tr><td colspan="5">No output this month</td></tr>`}
+  const sumTbl = R.multi ? `<h2>Summary by day</h2><table class="ort"><thead><tr><th>Date</th><th class="n">Mixed (KG)</th><th class="n">Mixing batches</th><th class="n">Packed (KG)</th><th class="n">Jobs packed</th></tr></thead><tbody>
+      ${R.sum.filter(x=>x.mixN||x.packN).map(x=>`<tr>${td(dmy(x.d))}${td(n2(x.mixKg),1)}${td(x.mixN,1)}${td(n2(x.packKg),1)}${td(x.packN,1)}</tr>`).join("") || `<tr><td colspan="5">No output in this period</td></tr>`}
       <tr class="tot"><td>TOTAL</td>${td(n2(mixKg),1)}${td(mixN,1)}${td(n2(packKg),1)}${td(R.pack.length,1)}</tr></tbody></table>` : "";
   const mixTbl = `<h2>Mixing</h2><table class="ort"><thead><tr>${MIX_H.map((h,i)=>`<th${i>=7?' class="n"':""}>${h}</th>`).join("")}</tr></thead><tbody>
       ${R.mix.map(x=>{ const r = mixRow(x); return `<tr>${td(dmy(r[0]))}${td(r[1])}${td(r[2])}${td(r[3])}${td(r[4])}${td(r[5])}${td(r[6])}${td(r[7],1)}${td(n2(r[8]),1)}</tr>`; }).join("") || `<tr><td colspan="9">No mixing recorded</td></tr>`}
@@ -1572,13 +1573,33 @@ function outputPdf(mode, period){
      <div class="orm">Printed ${esc(fdt(new Date().toISOString()))}${who?`<br>by ${esc(who)}`:""}</div></div>
      <div class="ork"><span>Mixed <b>${n2(mixKg)} KG</b> (${mixN} batches)</span><span>Packed <b>${n2(packKg)} KG</b> (${R.pack.length} jobs)</span></div>
      ${sumTbl}${mixTbl}${packTbl}</div>`;
-  const oldTitle = document.title; document.title = `GFB Output Report ${period}`;
+  const oldTitle = document.title; document.title = `GFB Output Report ${R.file}`;
   document.body.classList.add("printing");
   const done = () => { document.body.classList.remove("printing"); document.title = oldTitle; window.removeEventListener("afterprint", done); };
   window.addEventListener("afterprint", done);
   window.print();
 }
-const repBtns = () => `<span class="rpb"><button class="btn ghost" id="repX" title="${esc(t("outRep"))}">⬇ Excel</button><button class="btn ghost" id="repP" title="${esc(t("outRep"))}">⬇ PDF</button></span>`;
+const repBtns = () => `<span class="rpb"><button class="btn ghost" id="repO" title="${esc(t("outRep"))}">⬇ ${t("outRepBtn")}</button></span>`;
+function openOutputReport(){
+  const cur = S.dashMode==="day" ? [S.day||today(), S.day||today()] : (()=>{ const m = S.month||today().slice(0,7), d = monthDays(m); return [d[0], d[d.length-1]]; })();
+  const td = today(), tm = monthDays(td.slice(0,7)), lmD = monthDays(addDays(tm[0],-1).slice(0,7));
+  const presets = [["onScreen", cur], ["todayBtn", [td, td]], ["thisWeek", [addDays(td, -((new Date(td+"T00:00:00Z").getUTCDay()+6)%7)), td]], ["thisMonth", [tm[0], tm[tm.length-1]]], ["lastMonth", [lmD[0], lmD[lmD.length-1]]]];
+  sheet(t("outRepT"), `<div class="muted small" style="margin-bottom:8px">${t("outRepHelp")}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${presets.map(([k,r],i)=>`<button class="chip" data-pr="${i}">${t(k)}</button>`).join("")}</div>
+    <div class="grid2"><div><label class="f">${t("dateFrom")}</label><input type="date" id="or_f" value="${cur[0]}"></div><div><label class="f">${t("dateTo")}</label><input type="date" id="or_t" value="${cur[1]}"></div></div>
+    <div class="muted small" id="or_n" style="margin-top:6px"></div><div id="or_e"></div>
+    <div class="grid2" style="margin-top:14px"><button class="btn primary" id="or_x">⬇ Excel</button><button class="btn" id="or_p">⬇ PDF</button></div>`);
+  const get = () => { const f=$("#or_f").value, to=$("#or_t").value; if(!f || !to) return null; return f<=to ? [f,to] : [to,f]; };
+  const info = () => { const r = get(); $("#or_e").innerHTML = ""; if(!r){ $("#or_n").textContent = ""; return; }
+    const n = rangeDays(r[0], r[1]).length, R = outputData(r[0], r[1]);
+    $("#or_n").textContent = `${outputData(r[0],r[1]).label} · ${n} ${t("daysN")} · ${t("mixedKg")} ${kg(R.mix.reduce((a,x)=>a+x.kg,0))} · ${t("packed")} ${kg(R.pack.reduce((a,x)=>a+x.kg,0))}`; };
+  document.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{ const r = presets[Number(b.dataset.pr)][1]; $("#or_f").value = r[0]; $("#or_t").value = r[1]; info(); });
+  $("#or_f").onchange = info; $("#or_t").onchange = info; info();
+  const chk = () => { const r = get(); if(!r){ $("#or_e").innerHTML = `<div class="errbox">${t("dateFrom")} / ${t("dateTo")}</div>`; return null; }
+    if(rangeDays(r[0], r[1]).length > 366){ $("#or_e").innerHTML = `<div class="errbox">${t("max366")}</div>`; return null; } return r; };
+  $("#or_x").onclick = async () => { const r = chk(); if(!r) return; const b=$("#or_x"); b.disabled = true; try{ await outputExcel(...r); }catch(e){ $("#or_e").innerHTML = `<div class="errbox">${esc(errMsg(e))}</div>`; } b.disabled = false; };
+  $("#or_p").onclick = () => { const r = chk(); if(!r) return; closeSheet(); outputPdf(...r); };
+}
 function dayStats(d){
   const withB = new Set(S.batches.map(b=>b.job_id));
   const bt = S.batches.filter(b=>b.mix_kg!=null && b.mix_date===d);
@@ -2120,7 +2141,7 @@ const GUIDE = {
    <li><b>Output</b>: KG dibungkus mengikut tarikh pembungkusan sebenar (pukal: output campuran).</li>
    <li><b>Pencapaian</b> = Output ÷ Dirancang.</li>
    <li>Klik mana-mana status di <b>Operasi Semasa</b> untuk terus ke senarai job itu.</li>
-   <li><b>⬇ Excel / ⬇ PDF</b>: muat turun laporan output untuk hari atau bulan di skrin (ikut suis Harian / Bulanan). Campuran dan pembungkusan diasingkan: helaian <b>Mixing</b> menyenaraikan setiap JOB Mixing yang dicampur dalam tempoh itu mengikut tarikh campurannya sendiri, helaian <b>Packing</b> menyenaraikan setiap job yang dibungkus. Bulanan juga ada helaian <b>Summary</b> dengan satu baris setiap hari. Jumlah menggunakan formula, jadi ia dikemas kini jika anda ubah atau tapis baris dalam Excel. Job repack hanya muncul di bawah Packing. Untuk PDF, pilih <b>Save as PDF</b> dalam tetingkap cetak.</li></ul>`},
+   <li><b>⬇ Laporan output</b>: pilih apa-apa tempoh (Dari dan Hingga tarikh, atau pilihan pantas: seperti di skrin, hari ini, minggu ini, bulan ini, bulan lepas), kemudian <b>Excel</b> atau <b>PDF</b>. Campuran dan pembungkusan diasingkan: helaian <b>Mixing</b> menyenaraikan setiap JOB Mixing yang dicampur dalam tempoh itu mengikut tarikh campurannya sendiri, helaian <b>Packing</b> menyenaraikan setiap job yang dibungkus. Tempoh lebih dari satu hari juga ada helaian <b>Summary</b> dengan satu baris setiap hari. Jumlah menggunakan formula, jadi ia dikemas kini jika anda ubah atau tapis baris dalam Excel. Job repack hanya muncul di bawah Packing. Untuk PDF, pilih <b>Save as PDF</b> dalam tetingkap cetak.</li></ul>`},
   {id:"admin", roles:["admin"], h:"11. Admin: pengguna dan tetapan", b:`
    <ul><li><b>Tambah pengguna</b>: Lagi → Pengguna → + Tambah Pengguna. Isi nama, nama pengguna, peranan dan kata laluan sementara (minimum 8 aksara). Beri butiran kepada pekerja.</li>
    <li><b>Lupa kata laluan</b>: buka pengguna itu dan isi kata laluan baru.</li>
@@ -2223,7 +2244,7 @@ const GUIDE = {
    <li><b>Output</b>: KG packed, by actual packing date (bulk jobs: mixing output).</li>
    <li><b>Achievement</b> = Output ÷ Planned.</li>
    <li>Click any status under <b>Live Operations</b> to jump to that job list.</li>
-   <li><b>⬇ Excel / ⬇ PDF</b>: download the output report for the day or month on screen (follows the Daily / Monthly switch). Mixing and packing are kept apart: the <b>Mixing</b> sheet lists every JOB Mixing mixed in the period by its own mix date, the <b>Packing</b> sheet lists every job packed. Monthly also has a <b>Summary</b> sheet with one row per day. Totals use formulas, so they update if you edit or filter rows in Excel. Repack jobs appear under Packing only. For PDF, choose <b>Save as PDF</b> in the print window.</li></ul>`},
+   <li><b>⬇ Output report</b>: choose any period (From and To date, or a quick choice: as on screen, today, this week, this month, last month), then <b>Excel</b> or <b>PDF</b>. Mixing and packing are kept apart: the <b>Mixing</b> sheet lists every JOB Mixing mixed in the period by its own mix date, the <b>Packing</b> sheet lists every job packed. A period of more than one day also has a <b>Summary</b> sheet with one row per day. Totals use formulas, so they update if you edit or filter rows in Excel. Repack jobs appear under Packing only. For PDF, choose <b>Save as PDF</b> in the print window.</li></ul>`},
   {id:"admin", roles:["admin"], h:"11. Admin: users and settings", b:`
    <ul><li><b>Add a user</b>: More → Users → + Add User. Enter the name, username, role and a temporary password (at least 8 characters). Give the details to the staff member.</li>
    <li><b>Forgotten password</b>: open that user and enter a new password.</li>

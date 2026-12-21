@@ -20,14 +20,16 @@ with sync_playwright() as p:
     pg.evaluate("""(()=>{const d=today();const b={...S.jobs[0]};
       S.jobs.push({...b,id:901,job_no:'W-9901',job_type:'REPACK',src_item_code:'FG0102',src_item_name:'OLD PACK',jo_mix:[],jo_pack:['7001'],batches:0,item_code:null,pack_item_code:'FG0102',bulk_packing:false,mixing_output:200,date_mixing:d,packing_output:195,date_packing:d,packing_complete:true,status:'DONE'});
       S.dashMode='month';S.month=d.slice(0,7);S.tab='dash';render();})()""");pg.wait_for_timeout(400)
-    ok('buttons on dashboard',pg.is_visible('#repX') and pg.is_visible('#repP'))
+    ok('button on dashboard',pg.is_visible('#repO'))
     m=pg.evaluate("S.month")
-    exp=pg.evaluate("""(()=>{const R=outputData('month',S.month);let mixed=0,mixN=0,out=0,outN=0;monthDays(S.month).forEach(d=>{const s=dayStats(d);mixed+=s.mixed;mixN+=s.mixN;out+=s.out;outN+=s.outJobs.length});
+    exp=pg.evaluate("""(()=>{const D=monthDays(S.month);const R=outputData(D[0],D[D.length-1]);let mixed=0,mixN=0,out=0,outN=0;monthDays(S.month).forEach(d=>{const s=dayStats(d);mixed+=s.mixed;mixN+=s.mixN;out+=s.out;outN+=s.outJobs.length});
        return {mix:R.mix.length,pack:R.pack.length,mixKg:R.mix.reduce((a,x)=>a+x.kg,0),packKg:R.pack.reduce((a,x)=>a+x.kg,0),dMix:mixed,dMixN:mixN,dOut:out,dOutN:outN,mixN:R.mix.reduce((a,x)=>a+x.n,0),repackInMix:R.mix.some(x=>x.j.id===901),repackInPack:R.pack.some(x=>x.j.id===901)}})()""")
     ok('report totals match dashboard daily figures',abs(exp['mixKg']-exp['dMix'])<1e-6 and abs(exp['packKg']-exp['dOut'])<1e-6 and exp['mixN']==exp['dMixN'] and exp['pack']==exp['dOutN'],exp)
     ok('repack: not in mixing, in packing',not exp['repackInMix'] and exp['repackInPack'])
     ok('has data to test',exp['mix']>0 and exp['pack']>1,exp)
-    with pg.expect_download() as dl: pg.click('#repX')
+    pg.click('#repO');pg.wait_for_timeout(200)
+    ok('period defaults to month on screen',pg.input_value('#or_f')==m+'-01' and pg.input_value('#or_t')[:7]==m)
+    with pg.expect_download() as dl: pg.click('#or_x')
     f=os.path.join(OUT,'output_month.xlsx');dl.value.save_as(f)
     ok('file name',dl.value.suggested_filename==f'GFB_Output_{m}.xlsx',dl.value.suggested_filename)
     wb=openpyxl.load_workbook(f);ok('sheets',wb.sheetnames==['Summary','Mixing','Packing'],wb.sheetnames)
@@ -44,12 +46,23 @@ with sync_playwright() as p:
     sm=wb['Summary'];ok('summary formulas',str(sm['B5'].value).startswith('=SUMIFS(Mixing!$I$5:') and str(sm['E5'].value).startswith('=COUNTIFS(Packing!$A$5:'),(sm['B5'].value,sm['E5'].value))
     nd=sm.max_row-5;ok('summary one row per day + total',sm.cell(sm.max_row,1).value=='TOTAL' and nd==pg.evaluate("monthDays(S.month).length"),nd)
     # daily mode
-    pg.evaluate("S.dashMode='day';S.day=today();render()");pg.wait_for_timeout(300)
-    with pg.expect_download() as dl2: pg.click('#repX')
+    pg.click('[data-pr="1"]');pg.wait_for_timeout(100)
+    with pg.expect_download() as dl2: pg.click('#or_x')
     f2=os.path.join(OUT,'output_day.xlsx');dl2.value.save_as(f2);wb2=openpyxl.load_workbook(f2)
     ok('daily: two sheets, named by date',wb2.sheetnames==['Mixing','Packing'] and dl2.value.suggested_filename==f"GFB_Output_{pg.evaluate('today()')}.xlsx",(wb2.sheetnames,dl2.value.suggested_filename))
-    # PDF layout
-    pg.evaluate("window.print=()=>{};S.dashMode='month';render()");pg.wait_for_timeout(200);pg.click('#repP');pg.wait_for_timeout(300)
+    # custom range: 3 days, dates typed in reverse order
+    a,b=pg.evaluate("[addDays(today(),-1),addDays(today(),-3)]")
+    pg.fill('#or_f',a);pg.fill('#or_t',b);pg.dispatch_event('#or_t','change');pg.wait_for_timeout(100)
+    ok('range info shown','3 days' in pg.inner_text('#or_n'),pg.inner_text('#or_n'))
+    with pg.expect_download() as dl3: pg.click('#or_x')
+    f3=os.path.join(OUT,'output_range.xlsx');dl3.value.save_as(f3);wb3=openpyxl.load_workbook(f3,data_only=True);s3=wb3['Summary']
+    ok('range: summary 3 days + total, file name',wb3.sheetnames==['Summary','Mixing','Packing'] and s3.max_row==4+3+1 and dl3.value.suggested_filename==f'GFB_Output_{b}_to_{a}.xlsx',(s3.max_row,dl3.value.suggested_filename))
+    exp3=pg.evaluate(f"(()=>{{const R=outputData('{b}','{a}');return [R.mix.reduce((x,y)=>x+y.kg,0),R.pack.reduce((x,y)=>x+y.kg,0)]}})()")
+    ok('range totals',abs(s3.cell(8,2).value-exp3[0])<1e-6 and abs(s3.cell(8,4).value-exp3[1])<1e-6,(s3.cell(8,2).value,exp3))
+    # PDF layout (whole month)
+    pg.evaluate("window.print=()=>{}");pg.click('[data-pr="0"]');pg.wait_for_timeout(100)
+    pg.screenshot(path=os.path.join(OUT,'output_sheet.png'))
+    pg.click('#or_p');pg.wait_for_timeout(300)
     txt=pg.inner_text('#printDoc') if pg.evaluate("!!document.getElementById('printDoc')") else ''
     ok('pdf sections',all(k in pg.evaluate("document.getElementById('printDoc').textContent") for k in ['Production Output Report','Summary by day','Mixing','Packing','TOTAL']))
     pg.emulate_media(media='print');pg.pdf(path=os.path.join(OUT,'output_month.pdf'),format='A4',landscape=True,print_background=True,prefer_css_page_size=True)
@@ -58,6 +71,6 @@ with sync_playwright() as p:
     # phone: buttons present
     pg.set_viewport_size({'width':390,'height':844});pg.evaluate("render()");pg.wait_for_timeout(300)
     pg.screenshot(path=os.path.join(OUT,'output_btns_mob.png'))
-    ok('phone buttons visible',pg.is_visible('#repX') and pg.is_visible('#repP'))
+    ok('phone button visible',pg.is_visible('#repO'))
     br.close()
 for r in res:print(*r)
