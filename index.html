@@ -318,7 +318,7 @@ body.fest main{position:relative;z-index:1}
 #fest-snow i{position:absolute;top:-24px;color:#ffffff;opacity:.85;font-style:normal;text-shadow:0 0 6px rgba(255,255,255,.6);animation:festfall linear infinite;will-change:transform}
 
 @keyframes festfall{to{transform:translate3d(var(--dx,20px),110vh,0) rotate(220deg)}}
-@media (prefers-reduced-motion: reduce){ #fest-snow{display:none} .cny-hero .cracker,.cny-hero .spark{animation:none!important} }
+@media (prefers-reduced-motion: reduce){ #fest-snow,#cny-gold{display:none} .cny-hero .cracker,.cny-hero .spark{animation:none!important} }
 @media print{ #fest-snow,.fest-bar{display:none!important} body.fest{background:#fff!important} html.fest:root:root{--bg:#fff;--card:#fff;--ink:#000;--muted:#444;--line:#999;color-scheme:light} }
 
 /* ===== Chinese New Year 06/01/2027 - 20/02/2027 (switches itself off) ===== */
@@ -351,6 +351,10 @@ body.cny::after{right:0;background-image:url(assets/cny-flower-right.webp)}
   box-shadow:0 -34px 0 var(--c),24px -24px 0 var(--c),34px 0 0 var(--c),24px 24px 0 var(--c),0 34px 0 var(--c),-24px 24px 0 var(--c),-34px 0 0 var(--c),-24px -24px 0 var(--c),
     0 -18px 0 #ffd96a,13px -13px 0 #ffd96a,18px 0 0 #ffd96a,13px 13px 0 #ffd96a,0 18px 0 #ffd96a,-13px 13px 0 #ffd96a,-18px 0 0 #ffd96a,-13px -13px 0 #ffd96a}
 @keyframes cnyboom{0%{opacity:0;transform:scale(.1)}6%{opacity:.85}22%{opacity:.6;transform:scale(1.25)}32%,100%{opacity:0;transform:scale(1.5)}}
+#cny-gold{position:fixed;inset:0;pointer-events:none;z-index:18;overflow:hidden}
+#cny-gold .ingot{position:absolute;top:-60px;line-height:0;opacity:.95;filter:drop-shadow(0 3px 4px rgba(120,60,0,.25));animation:cnyingot linear infinite;will-change:transform}
+#cny-gold .ingot svg{width:100%;height:auto;display:block}
+@keyframes cnyingot{0%{transform:translate3d(0,0,0) rotate(var(--r0,0deg))}50%{transform:translate3d(calc(var(--dx,0px)*.6),55vh,0) rotate(var(--r1,10deg))}100%{transform:translate3d(var(--dx,0px),112vh,0) rotate(var(--r0,0deg))}}
 #fest-snow .petal{position:absolute;top:-20px;width:9px;height:9px;border-radius:9px 0 9px 0;opacity:.5;animation:festfall linear infinite}
 @media (prefers-color-scheme: dark){
   body.cny{background-color:#2a1311;background-image:none}
@@ -359,7 +363,7 @@ body.cny::after{right:0;background-image:url(assets/cny-flower-right.webp)}
   body.cny::before,body.cny::after{display:none}
   #fest-snow .petal{opacity:.35}
 }
-@media print{ .cny-hero{display:none!important} body.cny{background:#fff!important} body.cny::before,body.cny::after{display:none!important} }
+@media print{ #cny-gold,.cny-hero{display:none!important} body.cny{background:#fff!important} body.cny::before,body.cny::after{display:none!important} }
 </style>
 </head>
 <body>
@@ -725,11 +729,21 @@ const CNY_CRACKER = n => `<svg viewBox="0 0 60 ${40+n*26}" width="60" height="${
   <circle cx="30" cy="12" r="9" fill="#d4a528"/><text x="30" y="16" font-size="11" text-anchor="middle" fill="#b3161b" font-weight="700">福</text>
   ${Array.from({length:n},(_,k)=>{ const y=26+k*26, x=k%2?36:24; return `<g transform="rotate(${k%2?18:-18} ${x} ${y+10})"><rect x="${x-6}" y="${y}" width="12" height="22" rx="3" fill="#c8171d"/><rect x="${x-6}" y="${y}" width="12" height="4" fill="#e9b949"/><rect x="${x-6}" y="${y+18}" width="12" height="4" fill="#e9b949"/></g>`; }).join("")}
   <g class="spark" transform="translate(30 ${30+n*26})">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="0" y1="0" x2="${(Math.cos(a*Math.PI/180)*9).toFixed(1)}" y2="${(Math.sin(a*Math.PI/180)*9).toFixed(1)}" stroke="#ffcf3f" stroke-width="2.2" stroke-linecap="round"/>`).join("")}<circle r="3" fill="#fff3b0"/></g></svg>`;
+// gold ingot (yuanbao), drawn here so no outside picture is needed
+const CNY_INGOT = `<svg viewBox="0 0 64 44" aria-hidden="true"><defs>
+  <linearGradient id="igb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".45" stop-color="#f2b81f"/><stop offset="1" stop-color="#a8700a"/></linearGradient>
+  <radialGradient id="igd" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff6c4"/><stop offset=".35" stop-color="#ffd54a"/><stop offset="1" stop-color="#b9800f"/></radialGradient>
+  <linearGradient id="igr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c88a12"/><stop offset=".5" stop-color="#ffe27a"/><stop offset="1" stop-color="#c88a12"/></linearGradient></defs>
+  <path d="M3 14c6 4 14 6 29 6s23-2 29-6c1 9-3 20-12 25-5 3-11 4-17 4s-12-1-17-4C6 34 2 23 3 14z" fill="url(#igb)"/>
+  <path d="M3 14c6 4 14 6 29 6s23-2 29-6c-2 4-8 9-29 9S5 18 3 14z" fill="url(#igr)"/>
+  <ellipse cx="32" cy="15" rx="15" ry="11" fill="url(#igd)"/>
+  <ellipse cx="27" cy="10" rx="5" ry="3" fill="#fffbe0" opacity=".75"/>
+  <path d="M12 30c6 5 14 7 20 7" stroke="#fff3b0" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/></svg>`;
 function festSetup(){
   const k = festTheme();
   document.body.classList.toggle("fest", k==="xmas"); document.body.classList.toggle("cny", k==="cny"); document.documentElement.classList.toggle("fest", k==="xmas");
   let sn = document.getElementById("fest-snow");
-  if(sn && sn.dataset.k !== k){ sn.remove(); sn = null; }
+  if(sn && sn.dataset.k !== k){ sn.remove(); sn = null; const g0 = document.getElementById("cny-gold"); if(g0) g0.remove(); }
   if(!k || sn) return;
   sn = document.createElement("div"); sn.id = "fest-snow"; sn.dataset.k = k; sn.setAttribute("aria-hidden","true");
   const small = window.innerWidth < 600;
@@ -745,6 +759,12 @@ function festSetup(){
     for(let i=0;i<bursts;i++){ const b = document.createElement("b"); b.className = "boom";
       b.style.left = (15+Math.random()*70)+"vw"; b.style.top = (18+Math.random()*45)+"vh"; b.style.setProperty("--c", cols[i%cols.length]);
       b.style.animationDelay = (i*1.7+Math.random())+"s"; b.style.animationDuration = (5+Math.random()*3)+"s"; sn.appendChild(b); }
+    const gold = document.createElement("div"); gold.id = "cny-gold"; gold.setAttribute("aria-hidden","true"); document.body.appendChild(gold);
+    const ni = small ? 4 : 7;
+    for(let i=0;i<ni;i++){ const g = document.createElement("i"); g.className = "ingot"; g.innerHTML = CNY_INGOT;
+      g.style.left = (3+Math.random()*92)+"vw"; g.style.width = (small ? 26+Math.random()*10 : 32+Math.random()*16)+"px";
+      g.style.animationDuration = (11+Math.random()*9)+"s"; g.style.animationDelay = (-Math.random()*20)+"s";
+      g.style.setProperty("--dx", (Math.random()*90-45)+"px"); g.style.setProperty("--r0", (Math.random()*40-20)+"deg"); g.style.setProperty("--r1", (Math.random()*60-30)+"deg"); gold.appendChild(g); }
     const n = small ? 10 : 20;
     for(let i=0;i<n;i++){ const f = document.createElement("i"); f.className = "petal"; f.style.left = (Math.random()*100)+"vw";
       f.style.background = i%3 ? "#e33a3a" : "#e9b949"; f.style.animationDuration = (10+Math.random()*12)+"s"; f.style.animationDelay = (-Math.random()*20)+"s";
