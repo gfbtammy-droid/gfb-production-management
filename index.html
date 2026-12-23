@@ -296,10 +296,17 @@ details.guide .gbody li{margin:4px 0}
 }
 
 /* ===== Festive season 23/12/2026 - 05/01/2027 (switches itself off) ===== */
-body.fest{background-color:var(--bg);background-image:
-  radial-gradient(ellipse 60% 45% at 0% 0%, rgba(196,40,40,.10), transparent 70%),
-  radial-gradient(ellipse 55% 40% at 100% 100%, rgba(212,165,40,.14), transparent 70%),
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23b8962e' stroke-opacity='.18' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M30 20v16M22 28h16M24.5 22.5l11 11M35.5 22.5l-11 11'/%3E%3Cpath d='M118 96v12M112 102h12M113.8 97.8l8.4 8.4M122.2 97.8l-8.4 8.4'/%3E%3C/g%3E%3Cg fill='%23c42828' fill-opacity='.10'%3E%3Cpath d='M120 22l3 7 7 .6-5.4 4.6 1.7 7-6.3-3.8-6.3 3.8 1.7-7-5.4-4.6 7-.6z'/%3E%3C/g%3E%3Cg fill='%232f7d4f' fill-opacity='.10'%3E%3Cpath d='M44 108l12 20H32z M44 100l10 16H34z'/%3E%3C/g%3E%3C/svg%3E");
+html.fest:root:root{
+  --bg:#0c1a33; --card:#132648; --ink:#eef3fa; --muted:#a9b8cf; --line:#24406b;
+  --brand:#3f9d7a; --brand-ink:#ffffff; --brand-soft:#173a3a;
+  --warn:#f0b04a; --warn-soft:#3a2f17; --bad:#ff8a80; --bad-soft:#3d1f2a; --ok:#6fd39a; --ok-soft:#163a33;
+  --info:#8ab4f8; --info-soft:#1c3157; --violet:#c3a6f2; --violet-soft:#2c2850; --shadow:0 2px 10px rgba(0,0,0,.25);
+  color-scheme:dark}
+body.fest{background-color:#0c1a33;background-image:
+  radial-gradient(ellipse 70% 50% at 50% -10%, rgba(80,130,210,.35), transparent 70%),
+  radial-gradient(ellipse 50% 35% at 0% 100%, rgba(196,40,40,.22), transparent 70%),
+  radial-gradient(ellipse 50% 35% at 100% 100%, rgba(212,165,40,.18), transparent 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='20' cy='30' r='1.2' fill-opacity='.55'/%3E%3Ccircle cx='95' cy='12' r='.9' fill-opacity='.45'/%3E%3Ccircle cx='150' cy='60' r='1.4' fill-opacity='.5'/%3E%3Ccircle cx='60' cy='110' r='.8' fill-opacity='.4'/%3E%3Ccircle cx='130' cy='150' r='1.1' fill-opacity='.5'/%3E%3Ccircle cx='30' cy='165' r='.9' fill-opacity='.35'/%3E%3C/g%3E%3Cg fill='%23e9c35a' fill-opacity='.35'%3E%3Cpath d='M110 90l2 5 5 .4-3.8 3.3 1.2 5-4.4-2.7-4.4 2.7 1.2-5-3.8-3.3 5-.4z'/%3E%3C/g%3E%3C/svg%3E");
   background-attachment:fixed}
 body.fest header.top{background:linear-gradient(90deg,#1f5f3d,var(--brand) 45%,#8f1d1d);box-shadow:inset 0 -3px 0 #d4a528}
 .fest-bar{display:flex;align-items:center;gap:10px;justify-content:center;text-align:center;padding:7px 40px 7px 12px;position:relative;
@@ -308,11 +315,11 @@ body.fest header.top{background:linear-gradient(90deg,#1f5f3d,var(--brand) 45%,#
 @media (prefers-color-scheme: dark){ .fest-bar{background:linear-gradient(90deg,#2a2412,#2d1616,#2a2412);color:#f3d58a;border-bottom-color:#4a3c18} .fest-bar .x{color:#f3d58a} }
 #fest-snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 body.fest main{position:relative;z-index:1}
-#fest-snow i{position:absolute;top:-24px;color:#c9d8e6;opacity:.55;font-style:normal;animation:festfall linear infinite;will-change:transform}
-@media (prefers-color-scheme: dark){ #fest-snow i{color:#e8f0f7;opacity:.35} }
+#fest-snow i{position:absolute;top:-24px;color:#ffffff;opacity:.85;font-style:normal;text-shadow:0 0 6px rgba(255,255,255,.6);animation:festfall linear infinite;will-change:transform}
+
 @keyframes festfall{to{transform:translate3d(var(--dx,20px),110vh,0) rotate(220deg)}}
 @media (prefers-reduced-motion: reduce){ #fest-snow{display:none} .cny-hero .cracker,.cny-hero .spark{animation:none!important} }
-@media print{ #fest-snow,.fest-bar{display:none!important} body.fest{background:#fff!important} }
+@media print{ #fest-snow,.fest-bar{display:none!important} body.fest{background:#fff!important} html.fest:root:root{--bg:#fff;--card:#fff;--ink:#000;--muted:#444;--line:#999;color-scheme:light} }
 
 /* ===== Chinese New Year 06/01/2027 - 20/02/2027 (switches itself off) ===== */
 body.cny{background-color:#feeacb;background-image:
@@ -720,16 +727,16 @@ const CNY_CRACKER = n => `<svg viewBox="0 0 60 ${40+n*26}" width="60" height="${
   <g class="spark" transform="translate(30 ${30+n*26})">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="0" y1="0" x2="${(Math.cos(a*Math.PI/180)*9).toFixed(1)}" y2="${(Math.sin(a*Math.PI/180)*9).toFixed(1)}" stroke="#ffcf3f" stroke-width="2.2" stroke-linecap="round"/>`).join("")}<circle r="3" fill="#fff3b0"/></g></svg>`;
 function festSetup(){
   const k = festTheme();
-  document.body.classList.toggle("fest", k==="xmas"); document.body.classList.toggle("cny", k==="cny");
+  document.body.classList.toggle("fest", k==="xmas"); document.body.classList.toggle("cny", k==="cny"); document.documentElement.classList.toggle("fest", k==="xmas");
   let sn = document.getElementById("fest-snow");
   if(sn && sn.dataset.k !== k){ sn.remove(); sn = null; }
   if(!k || sn) return;
   sn = document.createElement("div"); sn.id = "fest-snow"; sn.dataset.k = k; sn.setAttribute("aria-hidden","true");
   const small = window.innerWidth < 600;
   if(k==="xmas"){
-    const n = small ? 14 : 26, ch = ["❄","❅","❆","✦"];
+    const n = small ? 26 : 48, ch = ["❄","❅","❆","❄","•"];
     for(let i=0;i<n;i++){ const f = document.createElement("i"); f.textContent = ch[i%ch.length];
-      f.style.left = (Math.random()*100)+"vw"; f.style.fontSize = (10+Math.random()*12)+"px";
+      f.style.left = (Math.random()*100)+"vw"; f.style.fontSize = (12+Math.random()*14)+"px";
       f.style.animationDuration = (9+Math.random()*12)+"s"; f.style.animationDelay = (-Math.random()*20)+"s";
       f.style.setProperty("--dx", (Math.random()*80-40)+"px"); sn.appendChild(f); }
   } else {
