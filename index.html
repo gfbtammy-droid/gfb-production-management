@@ -294,6 +294,25 @@ details.guide .gbody li{margin:4px 0}
   body{background:#fff;color:#000}
   .card{box-shadow:none;border-color:#ccc;break-inside:avoid}
 }
+
+/* ===== Festive season 23/12/2026 - 05/01/2027 (switches itself off) ===== */
+body.fest{background-color:var(--bg);background-image:
+  radial-gradient(ellipse 60% 45% at 0% 0%, rgba(196,40,40,.10), transparent 70%),
+  radial-gradient(ellipse 55% 40% at 100% 100%, rgba(212,165,40,.14), transparent 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23b8962e' stroke-opacity='.18' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M30 20v16M22 28h16M24.5 22.5l11 11M35.5 22.5l-11 11'/%3E%3Cpath d='M118 96v12M112 102h12M113.8 97.8l8.4 8.4M122.2 97.8l-8.4 8.4'/%3E%3C/g%3E%3Cg fill='%23c42828' fill-opacity='.10'%3E%3Cpath d='M120 22l3 7 7 .6-5.4 4.6 1.7 7-6.3-3.8-6.3 3.8 1.7-7-5.4-4.6 7-.6z'/%3E%3C/g%3E%3Cg fill='%232f7d4f' fill-opacity='.10'%3E%3Cpath d='M44 108l12 20H32z M44 100l10 16H34z'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment:fixed}
+body.fest header.top{background:linear-gradient(90deg,#1f5f3d,var(--brand) 45%,#8f1d1d);box-shadow:inset 0 -3px 0 #d4a528}
+.fest-bar{display:flex;align-items:center;gap:10px;justify-content:center;text-align:center;padding:7px 40px 7px 12px;position:relative;
+  background:linear-gradient(90deg,#fff6e0,#fdeaea,#fff6e0);color:#7a1d1d;font-weight:650;font-size:14px;border-bottom:1px solid #f0d9a8}
+.fest-bar .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:#7a1d1d;font-size:18px;cursor:pointer;padding:2px 8px}
+@media (prefers-color-scheme: dark){ .fest-bar{background:linear-gradient(90deg,#2a2412,#2d1616,#2a2412);color:#f3d58a;border-bottom-color:#4a3c18} .fest-bar .x{color:#f3d58a} }
+#fest-snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+body.fest main{position:relative;z-index:1}
+#fest-snow i{position:absolute;top:-24px;color:#c9d8e6;opacity:.55;font-style:normal;animation:festfall linear infinite;will-change:transform}
+@media (prefers-color-scheme: dark){ #fest-snow i{color:#e8f0f7;opacity:.35} }
+@keyframes festfall{to{transform:translate3d(var(--dx,20px),110vh,0) rotate(220deg)}}
+@media (prefers-reduced-motion: reduce){ #fest-snow{display:none} }
+@media print{ #fest-snow,.fest-bar{display:none!important} body.fest{background:#fff!important} }
 </style>
 </head>
 <body>
@@ -355,7 +374,7 @@ const T = {
   T_job_cancel:"Batalkan job", T_job_start:"Mula campuran", T_job_output:"Rekod output campuran & pembungkusan", T_job_done:"Tanda siap / buka semula",
   T_job_transfer:"Pindah ke stor (TO)", T_job_qc:"Rekod keputusan QC", T_job_wastage:"Isi punca pembaziran", T_job_verify:"Sahkan pembaziran",
   T_job_close:"Tutup job", T_job_remarks:"Tulis catatan", T_loss_report:"Lapor kerugian", T_item_library:"Urus Perpustakaan Kod Item", delete:"Padam", updated:"Dikemas kini", T_loss_signoff:"Tandatangan keputusan bahan",
-  editProduct:"Ubah produk", itemCode:"Kod Item", itemLib:"Perpustakaan Kod Item", addFgCode:"Tambah kod FG lain (maks. 3)", fgCodeHelp:"Pilih kod FG untuk setiap JOB Packing di bawah.", fgMax3:"Maksimum 3 kod FG dalam satu kerja.", fgNoJob:"tiada JOB Packing dipilih untuk kod ini", fgPerJob:"Kod FG setiap JOB Packing (ikut susunan JOB, pisah dengan koma)", jobType:"Jenis job", jtNormal:"Biasa (Campuran + Pembungkusan)", jtRepack:"Repack / Rework (pembungkusan sahaja)", srcCode:"Kod item untuk repack", srcName:"Nama item untuk repack", repackQty:"Kuantiti untuk repack (KG)", repackTag:"REPACK", repackIn:"Input repack (KG dikeluarkan)", actRepackIn:"Rekod input repack", repackHelp:"Tiada JOB Mixing. Isi kod dan nama item yang hendak dibungkus semula, kemudian JOB Packing di bawah.", kindAny:"Jenis", addNewItem:"Tambah kod item baru", typeToSearch:"Taip untuk cari lebih banyak kod", noMatch:"Tiada kod sepadan", optional:"pilihan", addToLib:"Tambah ke perpustakaan", libFromJob:"Ditambah dari borang job", itemLibHelp:"Senarai kod WIP (campuran) dan FG (barang siap) dengan keterangan produk dan kod bar. Kod di sini dicadangkan semasa mencipta job.", itemAdd:"Tambah kod", itemSearch:"Cari kod, keterangan, kod bar, pelanggan", itemImport:"Import CSV", itemCodeH:"Kod", itemKind:"Jenis", itemDesc:"Keterangan produk", itemPack:"Saiz pek", itemPackSize:"Saiz pek (cth. 1 KG x 10)", barcode:"Kod bar", kindWIP:"WIP (campuran)", kindFG:"FG (barang siap)", inactive:"Tidak aktif", deactivate:"Nyahaktifkan", activate:"Aktifkan", itemExists:"kod sudah ada", itemCsvHelp:"CSV perlu lajur Code dan Description (pilihan: Type, Barcode, Customer, Pack Size, UOM, Notes, Active).", itemImported:"Diimport", itemSkipped:"Baris dilangkau", notInLib:"Kod ini belum ada dalam Perpustakaan Kod Item. Ia akan ditambah apabila job disimpan, atau pilih ＋ Tambah kod item baru di senarai.", qcPhotos:"Foto / laporan ujian QC", qcPhotoHelp:"Foto dikecilkan sendiri (≈200-400 KB setiap satu). PDF hingga 10 MB. Maksimum 12 fail setiap job.", qcTooMany:"Maksimum 12 fail setiap job.", qcBadType:"Hanya foto atau PDF", qcTooBig:"Fail melebihi 10 MB", packItemCode:"Kod Item Pembungkusan (barang siap)", c_final:"Kod Item Akhir", s_pack:"Pembungkusan", s_mix:"Campuran", itemHelp:"Diisi sendiri daripada job terdahulu dengan produk yang sama, jika ada.",
+  editProduct:"Ubah produk", itemCode:"Kod Item", itemLib:"Perpustakaan Kod Item", festXmas:"🎄 Selamat Hari Natal &amp; Selamat Tahun Baru 2027! ✨", festNY:"🎆 Selamat Tahun Baru 2027! 🎉", addFgCode:"Tambah kod FG lain (maks. 3)", fgCodeHelp:"Pilih kod FG untuk setiap JOB Packing di bawah.", fgMax3:"Maksimum 3 kod FG dalam satu kerja.", fgNoJob:"tiada JOB Packing dipilih untuk kod ini", fgPerJob:"Kod FG setiap JOB Packing (ikut susunan JOB, pisah dengan koma)", jobType:"Jenis job", jtNormal:"Biasa (Campuran + Pembungkusan)", jtRepack:"Repack / Rework (pembungkusan sahaja)", srcCode:"Kod item untuk repack", srcName:"Nama item untuk repack", repackQty:"Kuantiti untuk repack (KG)", repackTag:"REPACK", repackIn:"Input repack (KG dikeluarkan)", actRepackIn:"Rekod input repack", repackHelp:"Tiada JOB Mixing. Isi kod dan nama item yang hendak dibungkus semula, kemudian JOB Packing di bawah.", kindAny:"Jenis", addNewItem:"Tambah kod item baru", typeToSearch:"Taip untuk cari lebih banyak kod", noMatch:"Tiada kod sepadan", optional:"pilihan", addToLib:"Tambah ke perpustakaan", libFromJob:"Ditambah dari borang job", itemLibHelp:"Senarai kod WIP (campuran) dan FG (barang siap) dengan keterangan produk dan kod bar. Kod di sini dicadangkan semasa mencipta job.", itemAdd:"Tambah kod", itemSearch:"Cari kod, keterangan, kod bar, pelanggan", itemImport:"Import CSV", itemCodeH:"Kod", itemKind:"Jenis", itemDesc:"Keterangan produk", itemPack:"Saiz pek", itemPackSize:"Saiz pek (cth. 1 KG x 10)", barcode:"Kod bar", kindWIP:"WIP (campuran)", kindFG:"FG (barang siap)", inactive:"Tidak aktif", deactivate:"Nyahaktifkan", activate:"Aktifkan", itemExists:"kod sudah ada", itemCsvHelp:"CSV perlu lajur Code dan Description (pilihan: Type, Barcode, Customer, Pack Size, UOM, Notes, Active).", itemImported:"Diimport", itemSkipped:"Baris dilangkau", notInLib:"Kod ini belum ada dalam Perpustakaan Kod Item. Ia akan ditambah apabila job disimpan, atau pilih ＋ Tambah kod item baru di senarai.", qcPhotos:"Foto / laporan ujian QC", qcPhotoHelp:"Foto dikecilkan sendiri (≈200-400 KB setiap satu). PDF hingga 10 MB. Maksimum 12 fail setiap job.", qcTooMany:"Maksimum 12 fail setiap job.", qcBadType:"Hanya foto atau PDF", qcTooBig:"Fail melebihi 10 MB", packItemCode:"Kod Item Pembungkusan (barang siap)", c_final:"Kod Item Akhir", s_pack:"Pembungkusan", s_mix:"Campuran", itemHelp:"Diisi sendiri daripada job terdahulu dengan produk yang sama, jika ada.",
   sum:"Jumlah", jobOrder:"No. JOB", bn:"B/N", batchOut:"Output kelompok", actFG:"Rekod output barang siap", uom:"UOM", qty:"Kuantiti", unitKg:"KG seunit",
   totalKg:"Jumlah KG", fgOut:"Output Pembungkusan / Barang Siap", perBatchHelp:"Isi KG sebenar bagi setiap kelompok (B/N). Kosongkan jika belum siap.",
   adminEdit:"Ubah (Admin)", adminHelp:"Admin boleh membetulkan semua medan, termasuk job lama. Semua perubahan direkod dalam Sejarah.",
@@ -422,7 +441,7 @@ const T = {
   T_job_cancel:"Cancel job", T_job_start:"Start mixing", T_job_output:"Record mixing & packing output", T_job_done:"Mark done / reopen",
   T_job_transfer:"Transfer to store (TO)", T_job_qc:"Record QC result", T_job_wastage:"Enter wastage cause", T_job_verify:"Verify wastage",
   T_job_close:"Close job", T_job_remarks:"Write remarks", T_loss_report:"Report loss", T_item_library:"Manage Item Code Library", delete:"Delete", updated:"Updated", T_loss_signoff:"Sign off disposition",
-  editProduct:"Edit product", itemCode:"Item Code", itemLib:"Item Code Library", addFgCode:"Add another FG code (max 3)", fgCodeHelp:"Choose the FG code for each JOB Packing below.", fgMax3:"A work can have at most 3 FG codes.", fgNoJob:"no JOB Packing is set to this code", fgPerJob:"FG code per JOB Packing (in JOB order, comma separated)", jobType:"Job type", jtNormal:"Normal (Mixing + Packing)", jtRepack:"Repack / Rework (packing only)", srcCode:"Item code to repack", srcName:"Item name to repack", repackQty:"Quantity to repack (KG)", repackTag:"REPACK", repackIn:"Repack input (KG issued)", actRepackIn:"Record repack input", repackHelp:"No JOB Mixing. Enter the code and name of the item being repacked, then the JOB Packing below.", kindAny:"Type", addNewItem:"Add new item code", typeToSearch:"Type to search more codes", noMatch:"No matching code", optional:"optional", addToLib:"Add to library", libFromJob:"Added from the job form", itemLibHelp:"The list of WIP (mixing) and FG (finished good) codes with product description and barcode. Codes here are suggested when creating jobs.", itemAdd:"Add code", itemSearch:"Search code, description, barcode, customer", itemImport:"Import CSV", itemCodeH:"Code", itemKind:"Type", itemDesc:"Product description", itemPack:"Pack size", itemPackSize:"Pack size (e.g. 1 KG x 10)", barcode:"Barcode", kindWIP:"WIP (mixing)", kindFG:"FG (finished good)", inactive:"Inactive", deactivate:"Deactivate", activate:"Activate", itemExists:"code already exists", itemCsvHelp:"The CSV needs Code and Description columns (optional: Type, Barcode, Customer, Pack Size, UOM, Notes, Active).", itemImported:"Imported", itemSkipped:"Rows skipped", notInLib:"This code is not in the Item Code Library yet. It will be added when you save the job, or use ＋ Add new item code in the list.", qcPhotos:"QC test photos / reports", qcPhotoHelp:"Photos are shrunk automatically (about 200-400 KB each). PDF up to 10 MB. Up to 12 files per job.", qcTooMany:"Up to 12 files per job.", qcBadType:"Photos or PDF only", qcTooBig:"File is over 10 MB", packItemCode:"Packing Item Code (finished good)", c_final:"Final Item Code", s_pack:"Packing", s_mix:"Mixing", itemHelp:"Filled in from the last job with the same product, if there is one.",
+  editProduct:"Edit product", itemCode:"Item Code", itemLib:"Item Code Library", festXmas:"🎄 Merry Christmas &amp; Happy New Year 2027! ✨", festNY:"🎆 Happy New Year 2027! 🎉", addFgCode:"Add another FG code (max 3)", fgCodeHelp:"Choose the FG code for each JOB Packing below.", fgMax3:"A work can have at most 3 FG codes.", fgNoJob:"no JOB Packing is set to this code", fgPerJob:"FG code per JOB Packing (in JOB order, comma separated)", jobType:"Job type", jtNormal:"Normal (Mixing + Packing)", jtRepack:"Repack / Rework (packing only)", srcCode:"Item code to repack", srcName:"Item name to repack", repackQty:"Quantity to repack (KG)", repackTag:"REPACK", repackIn:"Repack input (KG issued)", actRepackIn:"Record repack input", repackHelp:"No JOB Mixing. Enter the code and name of the item being repacked, then the JOB Packing below.", kindAny:"Type", addNewItem:"Add new item code", typeToSearch:"Type to search more codes", noMatch:"No matching code", optional:"optional", addToLib:"Add to library", libFromJob:"Added from the job form", itemLibHelp:"The list of WIP (mixing) and FG (finished good) codes with product description and barcode. Codes here are suggested when creating jobs.", itemAdd:"Add code", itemSearch:"Search code, description, barcode, customer", itemImport:"Import CSV", itemCodeH:"Code", itemKind:"Type", itemDesc:"Product description", itemPack:"Pack size", itemPackSize:"Pack size (e.g. 1 KG x 10)", barcode:"Barcode", kindWIP:"WIP (mixing)", kindFG:"FG (finished good)", inactive:"Inactive", deactivate:"Deactivate", activate:"Activate", itemExists:"code already exists", itemCsvHelp:"The CSV needs Code and Description columns (optional: Type, Barcode, Customer, Pack Size, UOM, Notes, Active).", itemImported:"Imported", itemSkipped:"Rows skipped", notInLib:"This code is not in the Item Code Library yet. It will be added when you save the job, or use ＋ Add new item code in the list.", qcPhotos:"QC test photos / reports", qcPhotoHelp:"Photos are shrunk automatically (about 200-400 KB each). PDF up to 10 MB. Up to 12 files per job.", qcTooMany:"Up to 12 files per job.", qcBadType:"Photos or PDF only", qcTooBig:"File is over 10 MB", packItemCode:"Packing Item Code (finished good)", c_final:"Final Item Code", s_pack:"Packing", s_mix:"Mixing", itemHelp:"Filled in from the last job with the same product, if there is one.",
   sum:"Total", jobOrder:"JOB No.", bn:"B/N", batchOut:"Batch output", actFG:"Record finished goods output", uom:"UOM", qty:"Quantity", unitKg:"KG per unit",
   totalKg:"Total KG", fgOut:"Packing / Finished Goods Output", perBatchHelp:"Enter the actual KG for each batch (B/N). Leave blank if not done yet.",
   adminEdit:"Edit (Admin)", adminHelp:"Admin can correct every field, including old jobs. All changes are recorded in History.",
@@ -614,6 +633,7 @@ async function boot(){
 sb.auth.onAuthStateChange((ev) => { if(ev==="SIGNED_OUT"){ S.me=null; renderLogin(); } });
 
 function renderLogin(msg){
+  try{ festSetup(); }catch(e){}
   $("#app").innerHTML = `
   <div class="login"><div class="card">
     <div class="logo">G</div>
@@ -643,8 +663,28 @@ function renderLogin(msg){
 }
 
 // ======================= SHELL =======================
+// ===== Festive season: on from 23/12/2026 to 05/01/2027 (Malaysia time), off by itself afterwards =====
+const FEST_FROM = "2026-12-23", FEST_TO = "2027-01-05";
+const festOn = (d = today()) => d >= FEST_FROM && d <= FEST_TO;
+function festMsg(d = today()){ return d >= "2027-01-01" ? t("festNY") : t("festXmas"); }
+function festBar(){ if(!festOn()) return ""; try{ if(sessionStorage.getItem("gfbp_fest_x")===today()) return ""; }catch(e){}
+  return `<div class="fest-bar" id="festBar">${festMsg()}<button class="x" id="festX" aria-label="close">×</button></div>`; }
+function festSetup(){
+  const on = festOn(); document.body.classList.toggle("fest", on);
+  let sn = document.getElementById("fest-snow");
+  if(!on){ if(sn) sn.remove(); return; }
+  if(sn) return;
+  sn = document.createElement("div"); sn.id = "fest-snow"; sn.setAttribute("aria-hidden","true");
+  const n = window.innerWidth < 600 ? 14 : 26, ch = ["❄","❅","❆","✦"];
+  for(let i=0;i<n;i++){ const f = document.createElement("i"); f.textContent = ch[i%ch.length];
+    f.style.left = (Math.random()*100)+"vw"; f.style.fontSize = (10+Math.random()*12)+"px";
+    f.style.animationDuration = (9+Math.random()*12)+"s"; f.style.animationDelay = (-Math.random()*20)+"s";
+    f.style.setProperty("--dx", (Math.random()*80-40)+"px"); sn.appendChild(f); }
+  document.body.appendChild(sn);
+}
 function render(){
   if(!S.me) return;
+  festSetup();
   document.documentElement.lang = LANG;
   document.title = t("appName");
   $("#app").innerHTML = `
@@ -652,7 +692,7 @@ function render(){
     <h1><span class="live ${S.live?"":"off"}" title="${S.live?"Live":t("offline")}"></span>${t("appName")}</h1>
     <button class="pill-btn" id="helpBtn" title="${t("guide")}" aria-label="${t("guide")}">?</button>
     <button class="pill-btn" id="langBtn">${LANG==="ms"?"EN":"BM"}</button>
-  </div></header>
+  </div></header>${festBar()}
   <main><div class="wrap" id="main"></div></main>
   <nav class="bottom"><div class="wrap">
     <div class="brand"><span class="logo" style="width:30px;height:30px;font-size:15px;margin:0;border-radius:8px;background:rgba(255,255,255,.18)">G</span>${t("appName")}</div>
@@ -661,6 +701,7 @@ function render(){
   </div></nav>`;
   $("#langBtn").onclick = () => { LANG = LANG==="ms"?"en":"ms"; store.set("gfbp_lang",LANG); render(); };
   $("#helpBtn").onclick = () => { S.tab = "guide"; render(); window.scrollTo(0,0); };
+  if($("#festX")) $("#festX").onclick = () => { try{ sessionStorage.setItem("gfbp_fest_x", today()); }catch(e){} $("#festBar").remove(); };
   document.querySelectorAll("nav.bottom button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab; S.limit=60; render(); window.scrollTo(0,0);});
   renderMainOnly();
 }
