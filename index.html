@@ -719,7 +719,7 @@ function renderLogin(msg){
 const FEST = [{k:"xmas", from:"2026-12-23", to:"2027-01-05"}, {k:"cny", from:"2027-01-06", to:"2027-02-20"}];
 const festTheme = (d = today()) => (FEST.find(f => d >= f.from && d <= f.to) || {}).k || null;
 const festOn = (d = today()) => !!festTheme(d);
-function festMsg(d = today()){ const k = festTheme(d); return k==="cny" ? t("festCny") : d >= "2027-01-01" ? t("festNY") : t("festXmas"); }
+function festMsg(d = today()){ const k = festTheme(d); return k==="cny" ? t("festCny") : d >= "2026-12-29" ? t("festNY") : t("festXmas"); }
 const festHidden = () => { try{ return sessionStorage.getItem("gfbp_fest_x")===today(); }catch(e){ return false; } };
 function festBar(){ if(!festOn() || festHidden()) return "";
   return `<div class="fest-bar" id="festBar">${festMsg()}<button class="x" id="festX" aria-label="close">×</button></div>`; }
@@ -2592,5 +2592,6 @@ function exportCsv(subset){
 window.addEventListener("online", ()=>{ if(S.me){ loadAll().then(()=>{subscribe(); render();}); } });
 boot();
 </script>
+<script src="ny2027.js" data-raise="#app" data-head="header.top" data-bar="0"></script>
 </body>
 </html>
