@@ -9,6 +9,9 @@ def h(route):
     u=route.request.url
     if 'supabase-js' in u: return route.fulfill(status=200,content_type='application/javascript',body=FAKE)
     if 'xlsx' in u and u.endswith('.js'): return route.fulfill(status=200,content_type='application/javascript',body=open(XF,'rb').read())
+    rel=u[len(O):].split('?')[0] if u.startswith(O) else ''  # serve repo files (ny2027.js, assets)
+    if rel and not rel.endswith('.html') and os.path.isfile(os.path.join(REPO,rel)):
+        import mimetypes; return route.fulfill(status=200,content_type=mimetypes.guess_type(rel)[0] or 'application/octet-stream',body=open(os.path.join(REPO,rel),'rb').read())
     if u.startswith(O): return route.fulfill(status=200,content_type='text/html',body=open(os.path.join(REPO,'index.html'),'rb').read())
     return route.abort()
 res=[];ok=lambda n,c,i='':res.append(('PASS' if c else 'FAIL',n,i))
