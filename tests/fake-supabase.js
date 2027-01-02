@@ -31,7 +31,7 @@ Q.prototype.then=function(res,rej){try{const t=T[this.tb]||(T[this.tb]=[]);let o
  else if(this.op==="upsert"){(Array.isArray(this.row)?this.row:[this.row]).forEach(r=>{const x=t.find(y=>y.code===r.code);if(x)Object.assign(x,r);else t.push(Object.assign({},r))});out=null}
  else if(this.op==="delete"){const keep=t.filter(x=>!this.f.every(([k,v])=>x[k]===v));t.length=0;keep.forEach(x=>t.push(x));out=null}
  else if(this.op==="update"){const rs=t.filter(x=>this.f.every(([k,v])=>x[k]===v));rs.forEach(x=>Object.assign(x,this.row));out=this.one?rs[0]:rs}
- else{let rs=t.filter(x=>this.f.every(([k,v])=>x[k]===v));if(this.r)rs=rs.slice(this.r[0],this.r[1]+1);out=this.one?(rs[0]||null):rs}
+ else{let rs=t.filter(x=>this.f.every(([k,v])=>x[k]===v));const MX=window.__MAXROWS||1000;const a0=this.r?this.r[0]:0,b0=this.r?this.r[1]+1:rs.length;rs=rs.slice(a0,Math.min(b0,a0+MX));out=this.one?(rs[0]||null):rs}
  res({data:JSON.parse(JSON.stringify(out)),error:null})}catch(e){rej(e)}};
 const ch={on(){return ch},subscribe(cb){cb&&cb("SUBSCRIBED");return ch}};
 window.__T=T;

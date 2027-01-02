@@ -811,8 +811,8 @@ async function loadAll(){
     fetchAllJobs(),
     sb.from("machines").select("*").order("sort_order"),
     sb.from("app_settings").select("*"),
-    sb.from("loss_reports").select("*").order("occurred_at",{ascending:false}).limit(5000),
-    sb.from("job_batches").select("*").order("id",{ascending:false}).range(0, 19999),
+    fetchAll(() => sb.from("loss_reports").select("*").order("occurred_at",{ascending:false}).order("id",{ascending:false})).then(data => ({data})),
+    fetchAll(() => sb.from("job_batches").select("*").order("id",{ascending:false})).then(data => ({data})),
     sb.from("role_permissions").select("*")
   ]);
   S.perms = {}; (pR.data||[]).forEach(x=>{ if(x.allowed) S.perms[x.role+"|"+x.task]=true; });
@@ -822,8 +822,18 @@ async function loadAll(){
   S.machines = mR.data || [];
   const tg = (sR.data||[]).find(x=>x.key==="wastage_target_pct"); if(tg) S.target = Number(tg.value);
   S.cfg = Object.fromEntries((sR.data||[]).map(x=>[x.key, x.value]));
-  try{ const it = await sb.from("items").select("*").order("code"); S.items = it.data || []; }catch(e){ S.items = []; }
+  try{ S.items = await fetchAll(() => sb.from("items").select("*").order("code")); }catch(e){ S.items = []; }
   try{ const pr = await sb.from("app_users").select("user_id,full_name,username,role,active,notify_email").order("full_name"); S.people = pr.data || []; }catch(e){ S.people = []; }
+}
+// Supabase returns at most 1000 rows per request: always page through whole tables
+async function fetchAll(make, size = 1000){
+  let all = [], from = 0;
+  while(true){
+    const { data, error } = await make().range(from, from + size - 1);
+    if(error) throw error;
+    all = all.concat(data || []); if(!data || data.length < size) break; from += size;
+  }
+  return all;
 }
 async function fetchAllJobs(){
   let all=[], from=0; const size=1000;
@@ -1176,7 +1186,7 @@ async function importItems(file){ if(!file) return;
       out.push({ code, kind, description:desc, barcode:bc||null, customer:cui>=0?((r[cui]||"").trim().toUpperCase()||null):null, pack_size:pi>=0?((r[pi]||"").trim()||null):null, uom:ui>=0?((r[ui]||"").trim().toUpperCase()||null):null, notes:ni>=0?((r[ni]||"").trim()||null):null, active: ai>=0 ? !/^(n|no|0|false)$/i.test((r[ai]||"").trim()) : true }); });
     if(!out.length) throw new Error(t("noData"));
     for(let i=0;i<out.length;i+=200){ const { error } = await sb.from("items").upsert(out.slice(i,i+200), { onConflict:"code" }); if(error) throw error; }
-    const it = await sb.from("items").select("*").order("code"); S.items = it.data || S.items;
+    try{ S.items = await fetchAll(() => sb.from("items").select("*").order("code")); }catch(e){}
     toast(`${t("itemImported")}: ${out.length}${bad.length?` · ${t("itemSkipped")}: ${bad.slice(0,10).join(", ")}${bad.length>10?"…":""}`:""}`); renderMainOnly();
   }catch(e){ toast(errMsg(e), true); }
 }
@@ -1990,8 +2000,19 @@ function dayStats(d){
     transferred: S.jobs.filter(j=>j.date_transferred===d), planned: S.jobs.filter(j=>j.plan_date===d && j.status!=="CANCELLED"),
     waste: ms ? vs/ms : null, losses, lossKg: losses.reduce((a,l)=>a+lKg(l),0), lossOther: otherUnits(losses) };
 }
+// mixed and output per day in one pass over the data (31 x dayStats was slow with years of jobs)
+function dayTotals(days){
+  const want = new Set(days), o = {}; days.forEach(d=>o[d]={mixed:0,out:0});
+  const withB = new Set(S.batches.map(b=>b.job_id));
+  S.batches.forEach(b=>{ if(b.mix_kg!=null && want.has(b.mix_date)) o[b.mix_date].mixed += Number(b.mix_kg); });
+  S.jobs.forEach(j=>{
+    if(!isRepack(j) && !withB.has(j.id) && j.mixing_output!=null && want.has(j.date_mixing)) o[j.date_mixing].mixed += Number(j.mixing_output);
+    const ov = outputOf(j); if(ov!=null){ const od = outputDate(j); if(want.has(od)) o[od].out += ov; } });
+  return o;
+}
 function dayBars(days, label){
-  const st = days.map(d=>({d, ...dayStats(d)}));
+  const tot = dayTotals(days);
+  const st = days.map(d=>({d, ...tot[d]}));
   const mx = Math.max(1, ...st.map(x=>Math.max(x.mixed, x.out)));
   return `<div class="trend dense">${st.map((x,i)=>`<button class="col daycol ${x.d===S.day&&S.dashMode==="day"?"sel":""}" data-day="${x.d}" title="${fd(x.d)}: ${nf(x.mixed)} / ${nf(x.out)} KG">
     <div class="pair"><div class="p" style="height:${x.mixed/mx*100}%"></div><div class="a" style="height:${x.out/mx*100}%"></div></div><div class="m">${label(x.d, i)}</div></button>`).join("")}</div>`;
@@ -2182,7 +2203,8 @@ function renderLoss(m){
   if($("#lcsv")) $("#lcsv").onclick = () => exportLossCsv(list);
   if($("#lprint")) $("#lprint").onclick = () => printLoss(list);
 }
-const toMY = ts => new Date(ts).toLocaleString("sv-SE",{timeZone:"Asia/Kuala_Lumpur"}).replace(" ","T");
+// Malaysia is UTC+8 all year (no daylight saving), so plain arithmetic is exact and far faster than toLocaleString
+const toMY = ts => { const t = Date.parse(ts); return isNaN(t) ? "" : new Date(t + 8*3600000).toISOString().slice(0,19); };
 
 async function openLoss(id){
   const l = S.losses.find(x=>x.id===id); if(!l) return;
