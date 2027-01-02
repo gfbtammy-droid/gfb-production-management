@@ -39,6 +39,7 @@
         try{ const r = await fetch(url); if(!r.ok) throw new Error(r.status); const b = new Uint8Array(await r.arrayBuffer()); files.push({name:`files/${safe(path)}`, data:b}); fileList.push({path, bytes:b.length}); }
         catch(e){ failed.push(path); }
       },
+      raw(name, text){ files.push({name, data: text}); },
       progress
     };
     await opt.collect(api);
